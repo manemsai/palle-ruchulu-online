@@ -10,6 +10,7 @@ import WhatsappPromo from "@/components/WhatsappPromo";
 import About from "@/components/About";
 import Faq from "@/components/Faq";
 import ReturnPolicy from "@/components/ReturnPolicy";
+import Reviews from "@/components/Reviews";
 import Footer from "@/components/Footer";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
 import { vegPickles, nonVegPickles, karamPowders } from "@/lib/picklePrices";
@@ -104,6 +105,7 @@ const Index = () => {
       <About />
       <Faq />
       <ReturnPolicy />
+      <Reviews />
       <WhatsappPromo />
       <Footer />
       <WhatsAppFloat />
