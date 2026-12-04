@@ -36,11 +36,13 @@ const Navigation = () => {
   return (
     <>
       {/* December Flash Sale strips */}
-      <div className="bg-red-600 px-4 py-2 text-center text-white">
-        <p className="text-xs font-bold tracking-wide sm:text-sm">
+      <div className="sale-strip sale-strip-gold px-4 py-2 text-center">
+        <p className="text-xs font-bold tracking-wide text-[#7f1d1d] sm:text-sm">
           DECEMBER FLASH SALE - FREE DELIVERY - Rs 100 OFF EVERY PICKLE - Ends Dec 31
         </p>
-        <p className="mt-0.5 text-[11px] font-semibold tracking-wide text-red-100 sm:text-xs">
+      </div>
+      <div className="sale-strip sale-strip-mint px-4 py-2 text-center">
+        <p className="text-xs font-bold tracking-wide text-[#14532d] sm:text-sm">
           BUY ANY 500g PICKLE - GET 1 PODI (100g) FREE
         </p>
       </div>
