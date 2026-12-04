@@ -160,3 +160,22 @@
 @media (prefers-reduced-motion: reduce) {
   .sale-strip::after { animation: none; }
 }
+
+/* Shiny Christmas-red sale strip text — animated red gradient clipped to the text */
+.sale-strip-text {
+  background: linear-gradient(90deg, #b30000, #ff1a1a 25%, #ff4d4d 50%, #ff1a1a 75%, #b30000);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: sale-text-shine 3s linear infinite;
+  filter: drop-shadow(0 0 6px rgba(255, 26, 26, 0.35));
+}
+@keyframes sale-text-shine {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sale-strip-text { animation: none; }
+}
