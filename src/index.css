@@ -179,3 +179,15 @@
 @media (prefers-reduced-motion: reduce) {
   .sale-strip-text { animation: none; }
 }
+
+/* Bigger stylish strip text — Fraunces display font, 16px on mobile / 20px on desktop */
+.sale-strip-text {
+  font-family: "Fraunces", Georgia, "Times New Roman", serif;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1.35;
+}
+@media (min-width: 640px) {
+  .sale-strip-text { font-size: 20px; }
+}
