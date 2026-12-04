@@ -128,3 +128,35 @@
     background-size: 22px 22px;
   }
 }
+
+/* Shiny light sale strips (December Flash Sale) — lightweight CSS-only shimmer */
+.sale-strip {
+  position: relative;
+  overflow: hidden;
+}
+.sale-strip p {
+  position: relative;
+  z-index: 1;
+}
+.sale-strip::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.65) 50%, transparent 70%);
+  transform: translateX(-120%);
+  animation: sale-shine 3.5s ease-in-out infinite;
+  pointer-events: none;
+}
+.sale-strip-gold {
+  background: linear-gradient(90deg, #f6c453, #fff8d6 35%, #ffe082 55%, #f6c453);
+}
+.sale-strip-mint {
+  background: linear-gradient(90deg, #a7f3d0, #ecfdf5 35%, #d1fae5 55%, #a7f3d0);
+}
+@keyframes sale-shine {
+  0% { transform: translateX(-120%); }
+  55%, 100% { transform: translateX(120%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sale-strip::after { animation: none; }
+}
