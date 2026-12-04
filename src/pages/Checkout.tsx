@@ -34,34 +34,30 @@ const Checkout = () => {
   const [phone, setPhone] = useState("");
   const [payMethod, setPayMethod] = useState<"razorpay" | "upi" | "later">("upi");
   const [upiRef, setUpiRef] = useState("");
-
-  const subtotal = cart.reduce((n, i) => n + i.price * i.quantity, 0);
-
-  const [rzpOn, setRzpOn] = useState(false);
-  const [rzpErr, setRzpErr] = useState("");
-
-  useEffect(() => {
-    let cancelled = false;
-    fetch("/api/create-order.js")
-      .then((r) => r.json())
-      .then((d) => {
-        if (!cancelled && d?.razorpay) {
-          setRzpOn(true);
-          setPayMethod("razorpay");
-        }
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  // Validate checkout form before allowing Pay
-  const isFormValid = Boolean(
-    contact.trim() && name.trim() && address.trim() && city.trim() && state.trim() && pin.trim() && phone.trim()
-  );
+  const [copied, setCopied] = useState(false);
+  const [gatewayReady, setGatewayReady] = useState(false);
+  const [paying, setPaying] = useState(false);
+  const [payError, setPayError] = useState("");
+  const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
   const sizeLabel = (size: string) => (size === "1000" ? "1kg" : `${size}g`);
+
+  // Ping the server: it reports { razorpay: true } only when RAZORPAY_KEY_ID / SECRET exist in env.
+  useEffect(() => {
+    fetch("/api/create-order")
+      .then((r) => (r.ok ? r.json() : { razorpay: false }))
+      .then((d) => {
+        if (d?.razorpay) setGatewayReady(true);
+      })
+      .catch(() => {});
+  }, []);
+
+  const copyUpiNumber = async () => {
+    const num = WHATSAPP_DISPLAY.replace(/\s/g, "");
+    await navigator.clipboard.writeText(num);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
 
   const orderLines = (paymentLine: string) =>
     [
@@ -72,110 +68,109 @@ const Checkout = () => {
       ),
       ...(cartEarnsFreePodi(cart) ? [`${FREE_PODI_LABEL} - Rs 0`] : []),
       `Total: ₹${subtotal}`,
-      `Payment: ${paymentLine}`,
-      `Name: ${name}`,
-      `Contact: ${contact}`,
-      `Phone: ${phone}`,
-      `Address: ${address}, ${city}, ${state} - ${pin}`,
-    ].join("\n");
+      "",
+      `Name: ${name.trim()}`,
+      `Phone: ${phone.trim()}`,
+      address.trim()
+        ? `Address: ${address.trim()}, ${city.trim()} ${pin.trim()}, ${state.trim()}`
+        : "",
+      contact.trim() ? `Contact: ${contact.trim()}` : "",
+      paymentLine,
+    ].filter(Boolean);
 
-  // Pay with Razorpay — creates an order on the server then opens Razorpay checkout
+  const sendWhatsAppOrder = (paymentLine: string) =>
+    window.open(waLink(orderLines(paymentLine).join("\n")), "_blank");
+
   const payWithRazorpay = async () => {
-    if (!isFormValid || subtotal <= 0) return;
-    setRzpErr("");
-    const ok = await loadRazorpayScript();
-    if (!ok || !(window as any).Razorpay) {
-      setRzpErr("Razorpay failed to load. Please try UPI or Pay Later.");
-      return;
-    }
+    setPayError("");
+    setPaying(true);
     try {
-      const res = await fetch("/api/create-order.js", {
+      const loaded = await loadRazorpayScript();
+      if (!loaded || !(window as any).Razorpay) {
+        throw new Error("Razorpay failed to load");
+      }
+      const res = await fetch("/api/create-order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ amount: Math.round(subtotal * 100) }),
+        body: JSON.stringify({ amount: subtotal * 100 }),
       });
       const data = await res.json();
-      if (!res.ok || !data?.orderId) {
-        setRzpErr(data?.error || "Could not start Razorpay. Please try UPI or Pay Later.");
-        return;
-      }
-      const options = {
+      if (!res.ok) throw new Error(data?.error || "Could not create Razorpay order");
+      const rzp = new (window as any).Razorpay({
         key: data.keyId,
         amount: data.amount,
         currency: data.currency || "INR",
         name: "Palle Ruchulu Pickles",
-        description: "Pickles order",
+        description: "Pickle order",
         order_id: data.orderId,
-        prefill: { name, contact },
-        theme: { color: "#b45309" },
-        handler: () => {
-          // Payment succeeded — hand the order to WhatsApp for confirmation
-          window.open(waLink(orderLines("Razorpay (online, paid)")), "_blank");
+        prefill: {
+          name: name.trim(),
+          contact: phone.trim(),
         },
-        modal: {
-          ondismiss: () => {
-            setRzpErr("Payment was cancelled. You can retry or choose UPI / Pay Later.");
-          },
+        theme: { color: "#9c221a" },
+        handler: (r: any) => {
+          setPaying(false);
+          sendWhatsAppOrder(
+            `Payment: Paid online via Razorpay (Payment ID: ${r.razorpay_payment_id}). Please verify and confirm.`
+          );
         },
-      };
-      new (window as any).Razorpay(options).open();
-    } catch {
-      setRzpErr("Could not reach the payment server. Please try UPI or Pay Later.");
+      });
+      rzp.on("payment.failed", (r: any) => {
+        setPaying(false);
+        setPayError(
+          `Payment failed: ${r?.error?.description || "please try again or use UPI"}`
+        );
+      });
+      rzp.open();
+    } catch (e) {
+      setPaying(false);
+      setPayError(
+        `Payment failed: ${(e as any)?.message || "please try again or use UPI"}`
+      );
     }
-  };
-
-  const sendWhatsAppOrder = () => {
-    if (!isFormValid || subtotal <= 0) return;
-    if (payMethod === "razorpay") {
-      payWithRazorpay();
-      return;
-    }
-    const paymentLine =
-      payMethod === "upi"
-        ? `UPI (paid ₹${subtotal}${upiRef ? `, UTR: ${upiRef}` : ""})`
-        : "Pay after confirmation — on WhatsApp";
-    window.open(waLink(orderLines(paymentLine)), "_blank");
   };
 
   const placeOrder = () => {
-    if (!isFormValid || subtotal <= 0) return;
+    if (cart.length === 0) return;
+    if (!name.trim() || !phone.trim()) {
+      alert("Please enter your name and phone number so we can confirm your order.");
+      return;
+    }
     if (payMethod === "razorpay") {
       payWithRazorpay();
       return;
     }
-    sendWhatsAppOrder();
-  };
-
-  const copyUpiNumber = async () => {
-    const num = "9848803193";
-    try {
-      await navigator.clipboard.writeText(num);
-    } catch {
-      const ta = document.createElement("textarea");
-      ta.value = num;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      document.body.removeChild(ta);
-    }
+    sendWhatsAppOrder(
+      payMethod === "upi"
+        ? `Payment: Paid via UPI to ${WHATSAPP_DISPLAY}${upiRef.trim() ? ` (Ref: ${upiRef.trim()})` : ""}`
+        : "Payment: Will pay after confirmation"
+    );
   };
 
   return (
     <div className="min-h-screen bg-white">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6">
+        {/* Store header */}
+        <header className="py-5 flex flex-col items-start gap-1">
+          <h1 className="text-2xl font-bold text-black">Palle Ruchulu Pickles</h1>
+          <p className="text-sm text-[#737373]">Homemade Andhra pickles & karam podis</p>
+        </header>
+
         {/* Breadcrumb */}
-        <nav className="flex items-center gap-2 text-[13px] text-[#737373] mb-8">
-          <a href="/" className="hover:text-black">Cart</a>
-          <span className="text-[#bdbdbd]">›</span>
+        <nav className="py-5 text-sm text-[#737373] flex items-center gap-2">
+          <span className="text-[#737373]">Cart</span>
+          <span>›</span>
           <span className="text-black font-medium">Information</span>
-          <span className="text-[#bdbdbd]">›</span>
-          <span className="hover:text-black">Payment</span>
+          <span>›</span>
+          <span className="font-medium text-black">Payment</span>
         </nav>
 
-        <div className="grid lg:grid-cols-[1fr_380px] gap-10">
-          <div>
+        {/* Main layout */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 pb-16">
+          {/* LEFT */}
+          <div className="lg:col-span-7 order-2 lg:order-1">
             {/* Contact */}
-            <section className="mb-10">
+            <section className="mb-8">
               <SectionTitle>Contact</SectionTitle>
               <input
                 type="text"
@@ -183,26 +178,25 @@ const Checkout = () => {
                 value={contact}
                 onChange={(e) => setContact(e.target.value)}
                 className={inputCls}
-                autoComplete="email"
               />
             </section>
 
             {/* Delivery */}
-            <section className="mb-10">
-              <SectionTitle>Delivery</SectionTitle>
-              <div className="space-y-3">
-                <input type="text" placeholder="First name" value={name} onChange={(e) => setName(e.target.value)} className={inputCls} autoComplete="given-name" />
-                <input type="tel" placeholder="Phone" value={phone} onChange={(e) => setPhone(e.target.value)} className={inputCls} autoComplete="tel" />
-                <input type="text" placeholder="Address" value={address} onChange={(e) => setAddress(e.target.value)} className={inputCls} autoComplete="street-address" />
-                <input type="text" placeholder="City" value={city} onChange={(e) => setCity(e.target.value)} className={inputCls} autoComplete="address-level2" />
-                <input type="text" placeholder="State" value={state} onChange={(e) => setState(e.target.value)} className={inputCls} autoComplete="address-level1" />
-                <input type="text" placeholder="PIN code" value={pin} onChange={(e) => setPin(e.target.value)} className={inputCls} autoComplete="postal-code" />
+            <section className="mb-8">
+              <SectionTitle>Delivery address</SectionTitle>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input type="text" placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} className={inputCls} />
+                <input type="tel" placeholder="Phone (WhatsApp)" value={phone} onChange={(e) => setPhone(e.target.value)} className={inputCls} />
+                <input type="text" placeholder="Flat / House no. / Street" value={address} onChange={(e) => setAddress(e.target.value)} className={`${inputCls} sm:col-span-2`} />
+                <input type="text" placeholder="City" value={city} onChange={(e) => setCity(e.target.value)} className={inputCls} />
+                <input type="text" placeholder="State" value={state} onChange={(e) => setState(e.target.value)} className={inputCls} />
+                <input type="text" placeholder="PIN code" value={pin} onChange={(e) => setPin(e.target.value)} className={inputCls} />
               </div>
             </section>
 
-            {/* Shipping method */}
-            <section className="mb-10">
-              <SectionTitle>Shipping method</SectionTitle>
+            {/* Shipping */}
+            <section className="mb-8">
+              <SectionTitle>Shipping</SectionTitle>
               <div className="border border-[#d2d5d9] rounded-lg px-4 py-4 text-sm bg-[#fafafa]">
                 FREE - December Flash Sale
               </div>
@@ -213,166 +207,202 @@ const Checkout = () => {
               <SectionTitle>Payment</SectionTitle>
               <p className="text-sm text-[#737373] mb-4">All transactions are secure and encrypted.</p>
 
-              {/* Payment method radio list */}
+              {/* Razorpay (only when server keys are configured) */}
               <div className="border border-[#d2d5d9] rounded-lg overflow-hidden divide-y divide-[#e5e5e5]">
-                {/* Razorpay (only when server keys are configured) */}
-                {rzpOn && (
-                  <label className="flex items-start gap-3 px-4 py-4 cursor-pointer hover:bg-[#fafafa]">
+                {gatewayReady && (
+                  <div
+                    onClick={() => setPayMethod("razorpay")}
+                    className={`flex items-center gap-3 px-4 py-4 ${payMethod === "razorpay" ? "bg-[#f6f9ff]" : "bg-white"}`}
+                  >
                     <input
                       type="radio"
                       name="payMethod"
                       checked={payMethod === "razorpay"}
                       onChange={() => setPayMethod("razorpay")}
-                      className="mt-1 accent-black"
+                      className="accent-[#1a73e8]"
                     />
-                    <span className="flex-1">
-                      <span className="flex items-center gap-2 text-sm font-medium text-black">
-                        Pay securely online
-                        <span className="text-[11px] font-semibold bg-green-100 text-green-800 px-2 py-0.5 rounded-full">Recommended</span>
-                      </span>
-                      <span className="block text-xs text-[#737373] mt-1">UPI, cards, netbanking &amp; wallets via Razorpay.</span>
-                    </span>
-                  </label>
+                    <div className="flex-1">
+                      <p className="text-sm font-medium text-black">Razorpay Secure — UPI, Cards, Netbanking</p>
+                      <div className="mt-2 flex gap-1.5">
+                        <span className="text-[11px] font-semibold bg-[#f0f0f0] px-2 py-0.5 rounded">UPI</span>
+                        <span className="text-[11px] font-semibold bg-[#f0f0f0] px-2 py-0.5 rounded">Visa</span>
+                        <span className="text-[11px] font-semibold bg-[#f0f0f0] px-2 py-0.5 rounded">MC</span>
+                        <span className="text-[11px] font-semibold bg-[#f0f0f0] px-2 py-0.5 rounded">+more</span>
+                      </div>
+                    </div>
+                  </div>
                 )}
 
-                {/* UPI */}
-                <label className="flex items-start gap-3 px-4 py-4 cursor-pointer hover:bg-[#fafafa]">
+                {/* UPI (manual) */}
+                <div
+                  onClick={() => setPayMethod("upi")}
+                  className={`flex items-center gap-3 px-4 py-4 ${payMethod === "upi" ? "bg-[#f6f9ff]" : "bg-white"}`}
+                >
                   <input
                     type="radio"
                     name="payMethod"
                     checked={payMethod === "upi"}
                     onChange={() => setPayMethod("upi")}
-                    className="mt-1 accent-black"
+                    className="accent-[#1a73e8]"
                   />
-                  <span className="flex-1">
-                    <span className="text-sm font-medium text-black">UPI</span>
-                    <span className="block text-xs text-[#737373] mt-1">GPay, PhonePe, Paytm — pay by scanning the QR or using the UPI number.</span>
+                  <div className="flex-1">
+                    <p className="text-sm font-medium text-black">UPI — Pay via QR / UPI number</p>
+                    <p className="text-xs text-[#737373]">Pay to our number, then share the transaction ID below</p>
 
                     {payMethod === "upi" && (
-                      <span className="mt-3 block">
-                        <span className="grid grid-cols-[110px_1fr] gap-4 items-start">
-                          <span className="block border border-[#e5e5e5] rounded-lg overflow-hidden">
-                            <img src={upiQr} alt="UPI QR code for Palle Ruchulu" className="w-full aspect-square object-cover" />
-                          </span>
-                          <span className="block text-sm">
-                            <span className="block font-semibold text-black">Pay to UPI number</span>
-                            <span className="mt-1 flex items-center gap-2">
-                              <span className="font-mono font-semibold">+91 98488 03193</span>
-                              <button
-                                type="button"
-                                onClick={copyUpiNumber}
-                                className="inline-flex items-center gap-1 text-xs font-medium text-black border border-[#d2d5d9] rounded-full px-2.5 py-1 hover:bg-[#f5f5f5]"
-                              >
-                                <Copy className="h-3.5 w-3.5" /> Copy
-                              </button>
-                            </span>
-                            <span className="mt-2 block text-xs text-[#737373]">
-                              Amount to pay: <span className="font-semibold text-black">₹{subtotal}</span>
-                            </span>
-                          </span>
-                        </span>
-
-                        <span className="mt-3 block">
-                          <label className="block text-xs font-medium text-black mb-1">UPI Transaction ID / UTR <span className="font-normal text-[#737373]">(optional)</span></label>
-                          <input
-                            type="text"
-                            placeholder="e.g. 123456789012"
-                            value={upiRef}
-                            onChange={(e) => setUpiRef(e.target.value)}
-                            className={inputCls}
+                      <div className="mt-4">
+                        <div className="flex flex-col sm:flex-row items-start gap-4">
+                          <img
+                            src={upiQr}
+                            alt="UPI QR"
+                            className="w-36 h-36 border border-[#e5e5e5] rounded-lg object-contain bg-white"
                           />
-                        </span>
-                      </span>
+                          <div className="flex-1">
+                            <p className="text-sm font-medium text-black">Scan the QR with any UPI app</p>
+                            <p className="text-xs text-[#737373] mt-1">Or pay directly to our UPI number:</p>
+                            <div className="flex items-center gap-2 mt-2">
+                              <span className="text-sm font-semibold text-black">{WHATSAPP_DISPLAY}</span>
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  copyUpiNumber();
+                                }}
+                                className="flex items-center gap-1 text-xs text-[#1a73e8] font-medium"
+                              >
+                                <Copy className="w-3.5 h-3.5" />
+                                {copied ? "Copied" : "Copy"}
+                              </button>
+                            </div>
+                            <p className="text-sm font-semibold mt-2 text-black">Amount to pay: ₹{subtotal}</p>
+                          </div>
+                        </div>
+
+                        <input
+                          type="text"
+                          value={upiRef}
+                          onChange={(e) => setUpiRef(e.target.value)}
+                          placeholder="UPI transaction / UTR number (optional)"
+                          className="w-full bg-white border border-[#d2d5d9] rounded-lg px-3.5 py-3 mt-4 text-sm placeholder:text-[#737373] focus:outline-none focus:border-black focus:ring-2 focus:ring-black/10"
+                        />
+                      </div>
                     )}
-                  </span>
-                </label>
+                  </div>
+                </div>
 
                 {/* Pay later */}
-                <label className="flex items-start gap-3 px-4 py-4 cursor-pointer hover:bg-[#fafafa]">
+                <div
+                  onClick={() => setPayMethod("later")}
+                  className={`flex items-center gap-3 px-4 py-4 ${payMethod === "later" ? "bg-[#f6f9ff]" : "bg-white"}`}
+                >
                   <input
                     type="radio"
                     name="payMethod"
                     checked={payMethod === "later"}
                     onChange={() => setPayMethod("later")}
-                    className="mt-1 accent-black"
+                    className="accent-[#1a73e8]"
                   />
-                  <span className="flex-1">
-                    <span className="text-sm font-medium text-black">Pay after confirmation — on WhatsApp</span>
-                    <span className="block text-xs text-[#737373] mt-1">We confirm your order on WhatsApp first, then you pay.</span>
-                  </span>
-                </label>
+                  <div className="flex-1">
+                    <p className="text-sm font-medium text-black">Pay after confirmation — on WhatsApp</p>
+                    <p className="text-xs text-[#737373]">We confirm your order first — pay only after we confirm.</p>
+                  </div>
+                </div>
               </div>
 
-              {rzpErr && (
-                <p className="mt-3 text-sm text-red-600">{rzpErr}</p>
+              {payMethod === "razorpay" && gatewayReady && (
+                <div className="mt-4 text-sm text-[#737373] bg-[#f6f9ff] border border-[#dbeafe] rounded-lg px-4 py-3">
+                  After tapping Pay now, a secure Razorpay window opens — you can pay by UPI, card, netbanking, or wallet.
+                </div>
               )}
+
+              {payError && <p className="mt-4 text-sm text-red-600">{payError}</p>}
 
               {/* Pay now */}
               <button
                 onClick={placeOrder}
-                disabled={!isFormValid || subtotal <= 0}
-                className="mt-6 w-full rounded-lg bg-black py-4 text-white font-semibold hover:bg-neutral-800 disabled:opacity-40 disabled:cursor-not-allowed"
+                disabled={paying || cart.length === 0}
+                className="w-full bg-[#1a73e8] hover:bg-[#1666c5] disabled:opacity-60 text-white font-semibold py-4 flex items-center justify-center gap-2"
               >
-                {payMethod === "razorpay" ? "Pay now" : "Pay now"}
+                <Lock className="w-4 h-4" />
+                {paying ? "Opening secure payment…" : "Pay now"}
               </button>
-              <p className="mt-3 text-xs leading-relaxed text-[#737373] text-center">
-                {payMethod === "razorpay"
-                  ? "You will be redirected to secure Razorpay to complete your payment."
-                  : payMethod === "upi"
-                    ? "Pay in your UPI app first, then tap Pay now — your order opens in WhatsApp for confirmation. Delivery is FREE during the December Flash Sale."
-                    : "Your order opens in WhatsApp — we confirm it with you there. Delivery is FREE during the December Flash Sale."}
-              </p>
-
-              <p className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-[#737373]">
-                <Lock className="h-3.5 w-3.5 mt-0.5 shrink-0" />
-                <span>
-                  <span className="font-semibold text-black">Your data is protected.</span> We never store card or UPI details. Orders are confirmed with you on WhatsApp before dispatch — the order is packed fresh after confirmation.
-                </span>
+              <p className="mt-3 text-xs leading-relaxed text-[#737373]">
+                {payMethod === "upi"
+                  ? "Pay in your UPI app first, then tap Pay now — your order opens in WhatsApp for confirmation."
+                  : payMethod === "later"
+                    ? "No payment now. Tap Pay now and your order opens in WhatsApp for confirmation."
+                    : "You will be redirected to secure Razorpay to complete your payment."}
               </p>
             </section>
           </div>
 
-          {/* Order summary */}
-          <aside className="lg:sticky lg:top-6 h-fit">
-            <div className="border border-[#e5e5e5] rounded-xl p-5 bg-[#fafafa]">
-              <h2 className="text-base font-semibold text-black mb-4">Order summary</h2>
+          {/* RIGHT — order summary */}
+          <div className="lg:col-span-5 order-1 lg:order-2">
+            <div className="bg-[#f6f6f7] border border-[#e5e5e5] rounded-xl p-5 lg:sticky lg:top-6">
+              <h2 className="text-lg font-semibold text-black mb-4">Order summary</h2>
               {cart.length === 0 ? (
                 <p className="text-sm text-[#737373]">Your cart is empty.</p>
               ) : (
-                <ul className="space-y-3">
+                <ul className="space-y-4">
                   {cart.map((item, i) => (
-                    <li key={i} className="flex gap-3 items-start">
-                      <img src={item.image} alt={item.name} className="w-12 h-12 rounded-lg object-cover" />
-                      <div className="flex-1 text-sm">
-                        <p className="font-medium text-black leading-snug">{item.name}</p>
-                        <p className="text-xs text-[#737373]">{sizeLabel(item.size)} × {item.quantity}</p>
+                    <li key={i} className="flex gap-3">
+                      <div className="relative shrink-0">
+                        <img src={item.image} alt={item.name} className="w-16 h-16 rounded-lg object-cover" />
+                        <span className="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-[#737373] text-white text-[11px] flex items-center justify-center">
+                          {item.quantity}
+                        </span>
                       </div>
-                      <span className="text-sm font-medium text-black">₹{item.price * item.quantity}</span>
+                      <div className="flex-1">
+                        <p className="text-sm font-medium text-black">{item.name}</p>
+                        <p className="text-xs text-[#737373]">{sizeLabel(item.size)}</p>
+                      </div>
+                      <p className="text-sm font-medium text-black">₹{item.price * item.quantity}</p>
                     </li>
                   ))}
                   {cartEarnsFreePodi(cart) && (
-                    <li className="flex gap-3 items-start rounded-lg bg-emerald-50 px-3 py-2">
-                      <div className="flex-1 text-sm">
-                        <p className="font-semibold text-emerald-800 leading-snug">{FREE_PODI_LABEL}</p>
+                    <li className="flex gap-3 rounded-lg bg-emerald-50 px-3 py-2">
+                      <div className="flex-1">
+                        <p className="text-sm font-semibold text-emerald-800">{FREE_PODI_LABEL}</p>
                       </div>
-                      <span className="text-sm font-bold text-emerald-800">Rs 0</span>
+                      <p className="text-sm font-bold text-emerald-800">Rs 0</p>
                     </li>
                   )}
                 </ul>
               )}
-              <div className="border-t border-[#e5e5e5] mt-4 pt-4 space-y-2 text-sm">
-                <div className="flex justify-between"><span className="text-[#737373]">Subtotal</span><span>₹{subtotal}</span></div>
-                <div className="flex justify-between"><span className="text-[#737373]">Shipping</span><span className="font-semibold text-emerald-700">FREE - December Flash Sale</span></div>
-                <div className="flex justify-between font-bold text-black text-base pt-1"><span>Total</span><span>₹{subtotal}</span></div>
+
+              <div className="border-t border-[#e5e5e5] mt-5 pt-4 space-y-2 text-sm">
+                <div className="flex justify-between">
+                  <span className="text-[#737373]">Subtotal</span>
+                  <span className="font-medium">₹{subtotal}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-[#737373]">Shipping</span>
+                  <span className="font-semibold text-emerald-700">FREE - December Flash Sale</span>
+                </div>
+                <div className="flex justify-between pt-2">
+                  <span className="text-base font-semibold">Total</span>
+                  <span className="text-xl font-bold text-black">₹{subtotal}</span>
+                </div>
               </div>
             </div>
 
-            <div className="mt-4 flex items-center gap-2 text-sm text-[#737373]">
-              <Check className="h-4 w-4 text-green-700" />
-              <span>Need help? WhatsApp us at {WHATSAPP_DISPLAY}</span>
-            </div>
-          </aside>
+            <p className="mt-4 text-xs text-[#737373] flex items-center gap-1.5">
+              <Lock className="h-3.5 w-3.5" />
+              Secure checkout · Your order is confirmed on WhatsApp
+            </p>
+          </div>
         </div>
+
+        {/* Footer links */}
+        <footer className="border-t border-[#e5e5e5] py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-sm text-[#737373]">
+          <div className="flex gap-5">
+            <a href="/#returns" className="hover:text-black">Refund policy</a>
+            <a href="/#shipping" className="hover:text-black">Shipping policy</a>
+            <a href="/#privacy" className="hover:text-black">Privacy policy</a>
+            <a href="/#terms" className="hover:text-black">Terms of service</a>
+            <a href="/#contact" className="hover:text-black">Contact information</a>
+          </div>
+          <p>All rights reserved Palle Ruchulu Pickles</p>
+        </footer>
       </div>
     </div>
   );
