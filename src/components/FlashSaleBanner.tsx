@@ -7,8 +7,8 @@ const FlashSaleBanner = () => {
         <a href="#shop" aria-label="Shop the December Flash Sale" className="block">
           <img
             src={flashSaleGif}
-            alt="December Flash Sale — Rs 100 off every pickle, free delivery, and a free 100g podi with any 500g pickle. Ends Dec 31."
-            className="mx-auto w-full max-w-3xl rounded-2xl shadow-warm"
+            alt="December Flash Sale — Rs 100 off every pickle, free delivery, and a free 100g podi with any 500g pickle."
+            className="mx-auto w-full max-w-5xl rounded-2xl shadow-warm"
             loading="eager"
           />
         </a>
