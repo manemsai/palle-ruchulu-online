@@ -39,97 +39,71 @@ const Shop = ({ products }: { products: ShopProduct[] }) => {
   const [sort, setSort] = useState<Sort>("featured");
 
   useEffect(() => {
-    const handler = (e: Event) => {
-      const f = (e as CustomEvent<Filter>).detail;
-      if (f) setFilter(f);
+    const onFilter = (e: Event) => {
+      const detail = (e as CustomEvent<Filter>).detail;
+      if (detail) setFilter(detail);
     };
-    window.addEventListener(SHOP_FILTER_EVENT, handler);
-    return () => window.removeEventListener(SHOP_FILTER_EVENT, handler);
+    window.addEventListener(SHOP_FILTER_EVENT, onFilter);
+    return () => window.removeEventListener(SHOP_FILTER_EVENT, onFilter);
   }, []);
 
   const visible = useMemo(() => {
     const filtered =
-      filter === "all" ? products : products.filter((p) => p.category === filter);
+      filter === "all"
+        ? products
+        : products.filter((p) => p.category === filter);
     const sorted = [...filtered];
-    switch (sort) {
-      case "price-asc":
-        sorted.sort((a, b) => priceOf(a) - priceOf(b));
-        break;
-      case "price-desc":
-        sorted.sort(
-          (a, b) =>
-            (b.prices?.["250"] ?? Number.NEGATIVE_INFINITY) -
-            (a.prices?.["250"] ?? Number.NEGATIVE_INFINITY)
-        );
-        break;
-      case "name":
-        sorted.sort((a, b) => a.name.localeCompare(b.name));
-        break;
-      default:
-        break;
-    }
+    if (sort === "price-asc") sorted.sort((a, b) => priceOf(a) - priceOf(b));
+    else if (sort === "price-desc") sorted.sort((a, b) => priceOf(b) - priceOf(a));
+    else if (sort === "name") sorted.sort((a, b) => a.name.localeCompare(b.name));
     return sorted;
   }, [products, filter, sort]);
 
-  const counts = useMemo(() => {
-    const c: Record<Filter, number> = {
-      all: products.length,
-      veg: 0,
-      nonveg: 0,
-      powder: 0,
-    };
-    products.forEach((p) => {
-      c[p.category] += 1;
-    });
-    return c;
-  }, [products]);
-
   return (
-    <section id="shop" className="py-16 sm:py-20 scroll-mt-24">
+    <section id="shop" className="scroll-mt-28 py-16 sm:py-20 bg-background">
       <div className="container mx-auto px-4">
-        <div className="max-w-2xl mb-8">
-          <p className="eyebrow mb-3">The collection</p>
-          <h2 className="font-display text-4xl sm:text-5xl font-semibold text-foreground mb-4">
-            Shop all pickles & podis
+        <div className="text-center mb-6">
+          <p className="text-xs font-bold tracking-[0.25em] uppercase text-primary">
+            The collection
+          </p>
+          <h2 className="font-display text-3xl sm:text-4xl font-bold text-foreground mt-2">
+            Shop all pickles &amp; podis
           </h2>
-          <p className="text-muted-foreground leading-relaxed">
-            {products.length} homemade recipes — veg pickles, non-veg pickles, and
-            stone-ground karam powders. Everything is made fresh in small batches.
+          <p className="text-muted-foreground mt-2">
+            {products.length} homemade products · Made fresh in small batches
           </p>
         </div>
 
-        {/* Toolbar: filters + sort */}
         <div className="flex flex-col md:flex-row md:items-center gap-4 mb-3 sticky top-[68px] z-20 bg-background/95 backdrop-blur-sm py-3 -mx-4 px-4 border-y border-border/60">
           <div className="flex flex-wrap gap-2">
             {FILTERS.map((f) => (
               <button
                 key={f.id}
                 onClick={() => setFilter(f.id)}
-                className={`rounded-full px-4 py-2 text-sm font-semibold border transition-colors ${
+                className={`rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${
                   filter === f.id
-                    ? "bg-primary text-primary-foreground border-primary"
-                    : "bg-card text-foreground/75 border-border hover:border-primary/60"
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border bg-card text-foreground/70 hover:border-primary/60"
                 }`}
               >
                 {f.label}
-                <span
-                  className={`ml-1.5 text-xs font-bold ${
-                    filter === f.id ? "text-primary-foreground/80" : "text-muted-foreground"
-                  }`}
-                >
-                  {counts[f.id]}
+                <span className="ml-1 text-xs opacity-80">
+                  (
+                  {f.id === "all"
+                    ? products.length
+                    : products.filter((p) => p.category === f.id).length}
+                  )
                 </span>
               </button>
             ))}
           </div>
 
-          <div className="md:ml-auto flex items-center gap-2">
+          <div className="flex items-center gap-2 md:ml-auto">
             <ArrowUpDown className="h-4 w-4 text-muted-foreground" />
             <select
               value={sort}
               onChange={(e) => setSort(e.target.value as Sort)}
               className="rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground/85 focus:outline-none focus:border-primary cursor-pointer"
-              aria-label="Sort products"
             >
               {SORTS.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -140,7 +114,7 @@ const Shop = ({ products }: { products: ShopProduct[] }) => {
           </div>
         </div>
 
-        <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground mb-6">
+        <p className="text-sm text-muted-foreground mb-6">
           Showing {visible.length} of {products.length} products
         </p>
 
@@ -153,12 +127,13 @@ const Shop = ({ products }: { products: ShopProduct[] }) => {
               image={product.image}
               badge={product.badge}
               prices={product.prices}
+              sale={product.category !== "powder"}
             />
           ))}
         </div>
 
         {visible.length === 0 && (
-          <p className="text-center text-muted-foreground py-16">
+          <p className="text-center text-muted-foreground py-10">
             No products in this category yet — check back soon.
           </p>
         )}
