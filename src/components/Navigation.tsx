@@ -16,6 +16,7 @@ const links: { label: string; id?: string; filter?: ShopFilter }[] = [
   { label: "Karam Powders", id: "shop", filter: "powder" },
   { label: "Our Story", id: "about" },
   { label: "FAQ", id: "faq" },
+  { label: "Reviews", id: "reviews" },
 ];
 
 const Navigation = () => {
