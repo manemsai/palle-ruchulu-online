@@ -94,9 +94,8 @@ const Index = () => {
   return (
     <div className="min-h-screen">
       <Navigation />
-      <WhatsappPromo />
-      <Hero />
       <FlashSaleBanner />
+      <Hero />
       <CategoryTiles />
       <Shop products={allProducts} />
       <Craft />
@@ -105,6 +104,7 @@ const Index = () => {
       <About />
       <Faq />
       <ReturnPolicy />
+      <WhatsappPromo />
       <Footer />
       <WhatsAppFloat />
     </div>
