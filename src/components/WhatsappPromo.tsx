@@ -37,7 +37,7 @@ const WhatsappPromo = () => {
         <button
           onClick={() =>
             window.open(
-              waLink("Hi! I'd like to order pickles from Palle Ruchulu."),
+              waLink(),
               "_blank"
             )
           }
