@@ -54,7 +54,7 @@ const Hero = () => {
             </Button>
             <Button
               size="lg"
-              onClick={() => window.open(waLink("Hi! I'd like to order pickles from Palle Ruchulu."), "_blank")}
+              onClick={() => window.open(waLink(), "_blank")}
               className="bg-[#1FA855] hover:bg-[#178A45] text-white text-base font-semibold px-8 py-6 rounded-full"
             >
               <Phone className="w-5 h-5 mr-2" />
