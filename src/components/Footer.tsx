@@ -97,7 +97,7 @@ const Footer = () => {
             </h4>
             <div className="space-y-3 text-sm">
               <a
-                href={waLink("Hi! I'd like to order pickles from Palle Ruchulu.")}
+                href={waLink()}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-2 text-[#F5E9D6]/80 hover:text-amber-300 transition-colors"
