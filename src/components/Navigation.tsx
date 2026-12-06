@@ -103,7 +103,7 @@ const Navigation = () => {
 
             <Button asChild className="hidden sm:inline-flex">
               <a
-                href={waLink("Hi Palle Ruchulu! I'd like to order some pickles.")}
+                href={waLink()}
                 target="_blank"
                 rel="noreferrer"
               >
@@ -136,7 +136,7 @@ const Navigation = () => {
               </button>
             ))}
             <a
-              href={waLink("Hi Palle Ruchulu! I'd like to order some pickles.")}
+              href={waLink()}
               target="_blank"
               rel="noreferrer"
               className="mt-1 flex items-center gap-2 rounded-lg bg-[#25D366] px-3 py-2.5 text-sm font-bold text-white"
