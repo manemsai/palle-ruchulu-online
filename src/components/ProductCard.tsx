@@ -22,156 +22,188 @@ interface ProductCardProps {
   category?: string;
 }
 
-const SIZES = [
-  { key: "250" as const, label: "250g" },
-  { key: "500" as const, label: "500g" },
-  { key: "1000" as const, label: "1kg" },
-];
+const sizeLabels: Record<keyof PriceTiers, string> = {
+  "250": "250g",
+  "500": "500g",
+  "1000": "1kg",
+};
 
 const ProductCard = ({ name, description, image, badge, prices, sale, category }: ProductCardProps) => {
-  const { addItem, openCart } = useCart();
-  const [selectedSize, setSelectedSize] = useState<"250" | "500" | "1000">("250");
-  const [qty, setQty] = useState(1);
+  const availableSizes = prices
+    ? (Object.keys(sizeLabels) as (keyof PriceTiers)[]).filter(
+        (s) => prices[s] !== undefined
+      )
+    : [];
+  const [size, setSize] = useState<keyof PriceTiers>(
+    availableSizes[0] ?? "250"
+  );
   const [added, setAdded] = useState(false);
+  const { cart, addToCart, updateQuantity } = useCart();
 
-  const availableSizes = prices ? SIZES.filter((s) => prices[s.key] !== undefined) : [];
-  const basePrice = prices?.[selectedSize];
-  const unitPrice = basePrice !== undefined ? saleUnitPrice(basePrice, !!sale) : undefined;
-  const discount = saleDiscount(category, selectedSize);
+  const basePrice = prices?.[size];
+  const discount = saleDiscount(category, size);
 
   const handleAdd = () => {
-    if (unitPrice === undefined) return;
-    addItem({
-      id: `${name}-${selectedSize}`,
+    if (basePrice === undefined) return;
+    addToCart({
       name,
-      size: selectedSize,
-      unitPrice,
-      qty,
+      image,
+      size,
+      price: sale ? saleUnitPrice(basePrice, true) : basePrice,
+      quantity: 1,
     });
     setAdded(true);
-    openCart();
-    window.setTimeout(() => setAdded(false), 2000);
+    window.setTimeout(() => setAdded(false), 1400);
   };
 
-  const orderMessage = unitPrice !== undefined
-    ? `Hello Palle Ruchulu, I want to order ${qty} x ${name} (${selectedSize === "1000" ? "1kg" : `${selectedSize}g`}) — ₹${unitPrice * qty}. Please confirm availability and delivery.`
-    : `Hello Palle Ruchulu, I want to order ${name}. Please share the price and details.`;
+  // How many of this exact item+size are already in the cart
+  const inCartQty = prices
+    ? cart
+        .filter((i) => i.name === name && i.size === size)
+        .reduce((n, i) => n + i.quantity, 0)
+    : 0;
+
+  const stepDown = () => {
+    if (inCartQty > 0) updateQuantity(name, size, inCartQty - 1);
+  };
 
   return (
-    <div className="group bg-card rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 border border-border/60 hover:-translate-y-1 flex flex-col">
-      <div className="relative overflow-hidden aspect-[4/3] shrink-0">
+    <article className="group flex flex-col overflow-hidden rounded-2xl bg-card border border-border shadow-sm transition hover:shadow-warm">
+      <div className="relative aspect-[4/3] overflow-hidden bg-secondary/40">
         <img
           src={image}
           alt={name}
           loading="lazy"
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
         {badge && (
-          <span className="absolute top-3 left-3 bg-primary text-primary-foreground text-[11px] font-semibold px-2.5 py-1 rounded-full uppercase tracking-wide">
+          <span className="absolute left-3 top-3 rounded-full bg-accent px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-accent-foreground shadow">
             {badge}
           </span>
         )}
       </div>
-      <div className="p-5 flex flex-col grow">
-        <h3 className="font-serif text-lg font-semibold text-foreground mb-1.5 leading-tight">{name}</h3>
-        <p className="text-muted-foreground text-sm leading-relaxed mb-4">{description}</p>
 
-        {prices && unitPrice !== undefined && (
-          <>
-            <div className="flex gap-2 mb-4">
+      <div className="flex flex-1 flex-col p-5">
+        <h3 className="font-display text-xl font-semibold text-foreground mb-1.5">
+          {name}
+        </h3>
+        <p className="text-sm text-muted-foreground leading-relaxed mb-4">
+          {description}
+        </p>
+
+        {prices ? (
+          <div className="mt-auto space-y-3">
+            <div className="flex gap-2">
               {availableSizes.map((s) => (
                 <button
-                  key={s.key}
-                  type="button"
-                  onClick={() => setSelectedSize(s.key)}
-                  aria-pressed={selectedSize === s.key}
-                  className={`flex-1 py-2 rounded-lg text-sm font-semibold border transition-colors ${
-                    selectedSize === s.key
-                      ? "bg-primary text-primary-foreground border-primary"
-                      : "bg-background text-muted-foreground border-border hover:border-primary/60 hover:text-foreground"
+                  key={s}
+                  onClick={() => setSize(s)}
+                  className={`flex-1 rounded-full border px-2 py-1.5 text-xs font-semibold transition-colors ${
+                    size === s
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border bg-background text-foreground/70 hover:border-primary/60"
                   }`}
                 >
-                  {s.label}
+                  {sizeLabels[s]}
                 </button>
               ))}
             </div>
 
-            <div className="flex items-end gap-2 mb-1">
-              {sale && basePrice !== undefined && (
-                <span className="text-muted-foreground line-through text-base leading-none pb-1">
-                  ₹{struckPrice(basePrice, true, category, selectedSize)}
-                </span>
-              )}
-              <span className="font-serif text-3xl font-bold text-foreground leading-none">₹{unitPrice}</span>
-            </div>
-
-            {sale && (
-              <div className="flex flex-wrap items-center gap-2 mb-3 mt-2">
-                <span className="sale-badge text-[11px] font-extrabold px-2.5 py-1 rounded-full uppercase tracking-wide">
-                  Rs {discount} OFF
-                </span>
-                <span className="text-[11px] font-bold text-green-700 bg-green-100 px-2.5 py-1 rounded-full uppercase tracking-wide">
-                  FREE Delivery
-                </span>
-                {selectedSize === FREE_PODI_SIZE && (
-                  <span className="text-[11px] font-bold text-amber-800 bg-amber-100 px-2.5 py-1 rounded-full uppercase tracking-wide">
-                    + FREE 100g Podi
-                  </span>
+            <div className="flex items-end justify-between">
+              <div>
+                {sale && basePrice !== undefined ? (
+                  <>
+                    <p className="text-sm font-semibold text-muted-foreground line-through">
+                      ₹{struckPrice(basePrice, true, category, size)}
+                    </p>
+                    <p className="text-2xl font-bold text-primary">
+                      ₹{saleUnitPrice(basePrice, true)}
+                      <span className="ml-2 rounded-full bg-red-600 px-2 py-0.5 align-middle text-[11px] font-bold uppercase tracking-wide text-white">
+                        Rs {discount} OFF
+                      </span>
+                    </p>
+                    <p className="text-[11px] text-muted-foreground">
+                      {sizeLabels[size]} pack
+                    </p>
+                    <p className="mt-0.5 text-[11px] font-bold uppercase tracking-wide text-emerald-700">
+                      FREE DELIVERY
+                    </p>
+                    {size === FREE_PODI_SIZE && (
+                      <p className="mt-0.5 text-[11px] font-bold text-primary">
+                        + FREE 100g PODI
+                      </p>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <p className="text-2xl font-bold text-primary">₹{prices[size] ?? "—"}</p>
+                    <p className="text-[11px] text-muted-foreground">
+                      {sizeLabels[size]} pack
+                    </p>
+                  </>
                 )}
               </div>
-            )}
+            </div>
 
-            <div className="flex items-center justify-between mb-4 mt-auto pt-2">
-              <span className="text-sm font-medium text-muted-foreground">Quantity</span>
-              <div className="flex items-center gap-3">
+            {inCartQty > 0 ? (
+              <div className="flex w-full items-center justify-between rounded-full border border-primary/40 bg-primary/5 p-1">
                 <button
-                  type="button"
-                  aria-label="Decrease quantity"
-                  onClick={() => setQty((q) => Math.max(1, q - 1))}
-                  className="h-9 w-9 rounded-full border border-border flex items-center justify-center text-foreground hover:border-primary hover:text-primary transition-colors disabled:opacity-40"
-                  disabled={qty <= 1}
+                  onClick={stepDown}
+                  aria-label="Remove one"
+                  className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-primary shadow-sm hover:bg-primary/10"
                 >
                   <Minus className="h-4 w-4" />
                 </button>
-                <span className="w-6 text-center font-semibold text-foreground" aria-live="polite">{qty}</span>
+                <span className="text-sm font-bold text-primary">
+                  {inCartQty} in cart
+                </span>
                 <button
-                  type="button"
-                  aria-label="Increase quantity"
-                  onClick={() => setQty((q) => Math.min(20, q + 1))}
-                  className="h-9 w-9 rounded-full border border-border flex items-center justify-center text-foreground hover:border-primary hover:text-primary transition-colors disabled:opacity-40"
-                  disabled={qty >= 20}
+                  onClick={handleAdd}
+                  aria-label="Add one more"
+                  className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-white shadow-sm hover:bg-primary/90"
                 >
                   <Plus className="h-4 w-4" />
                 </button>
               </div>
-            </div>
-
+            ) : (
+              <button
+                onClick={handleAdd}
+                className={`flex w-full items-center justify-center gap-2 rounded-full py-2.5 text-sm font-semibold ${
+                  added
+                    ? "bg-green-700"
+                    : "bg-primary hover:bg-primary/90"
+                }`}
+              >
+                {added ? (
+                  <>
+                    <Check className="h-4 w-4" /> Added to cart
+                  </>
+                ) : (
+                  <>
+                    <ShoppingCart className="h-4 w-4" /> Add to Cart
+                  </>
+                )}
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="mt-auto">
             <button
-              type="button"
-              onClick={handleAdd}
-              className={`w-full inline-flex items-center justify-center gap-2 font-semibold px-4 py-3 rounded-xl transition-colors ${
-                added
-                  ? "bg-green-600 text-white"
-                  : "bg-primary text-primary-foreground hover:bg-primary/90"
-              }`}
+              onClick={() =>
+                window.open(
+                  waLink(`Hi! I'd like to know the price of ${name} (Karam Powder).`),
+                  "_blank"
+                )
+              }
+              className="flex w-full items-center justify-center gap-2 rounded-full border-2 border-[#1FA855] py-2.5 text-sm font-semibold text-[#178A45] hover:bg-[#1FA855] hover:text-white transition-colors"
             >
-              {added ? <Check className="h-4 w-4" /> : <ShoppingCart className="h-4 w-4" />}
-              {added ? "Added to Cart" : "Add to Cart"}
+              <MessageCircle className="h-4 w-4" />
+              Ask price on WhatsApp
             </button>
-          </>
+          </div>
         )}
-
-        <a
-          href={waLink(orderMessage)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={`inline-flex items-center justify-center gap-2 text-sm font-semibold text-[#128C4B] hover:text-[#0e6e3b] transition-colors ${prices ? "mt-3" : "mt-auto"}`}
-        >
-          <MessageCircle className="h-4 w-4" />
-          Order on WhatsApp
-        </a>
       </div>
-    </div>
+    </article>
   );
 };
 
