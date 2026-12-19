@@ -115,7 +115,7 @@ const Footer = () => {
               <p className="text-[#F5E9D6]/60 text-xs leading-relaxed">
                 Delivery across India in 7–10 days.
                 <br />
-                Shipping calculated at order confirmation.
+                No delivery and packing charges.
               </p>
             </div>
           </div>
