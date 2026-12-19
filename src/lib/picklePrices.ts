@@ -9,19 +9,19 @@ export type PicklePrice = {
 };
 
 export const vegPickles: PicklePrice[] = [
-  { id: "avakaya", name: "Mango (Avakaya)", prices: { "250": 275, "500": 525, "1000": 850 } },
-  { id: "pandu mirchi (gongura)", name: "Pandu mirchi (Gongura)", prices: { "250": 275, "500": 525, "1000": 850 } },
-  { id: "gongura", name: "Gongura", prices: { "250": 275, "500": 525, "1000": 850 } },
-  { id: "lemon", name: "Lemon", prices: { "250": 275, "500": 525, "1000": 850 } },
-  { id: "ginger", name: "Allam (Ginger)", prices: { "250": 275, "500": 525, "1000": 850 } },
-  { id: "mint", name: "Pudina", prices: { "250": 275, "500": 525, "1000": 850 } },
-  { id: "amla", name: "Usirikaya (Amla)", prices: { "250": 275, "500": 525, "1000": 850 } },
-  { id: "cauliflower", name: "Cauliflower", prices: { "250": 275, "500": 525, "1000": 850 } },
-  { id: "kakarakay", name: "Kakarakaya", prices: { "250": 275, "500": 525, "1000": 850 } },
-  { id: "pandu-mirchi", name: "Pandu Mirchi", prices: { "250": 275, "500": 525, "1000": 850 } },
-  { id: "tomato", name: "Tomato", prices: { "250": 275, "500": 525, "1000": 850 } },
-  { id: "kanda", name: "Kanda", prices: { "250": 275, "500": 525, "1000": 850 } },
-  { id: "munagakay", name: "Munagakaya", prices: { "250": 275, "500": 525, "1000": 850 } },
+  { id: "avakaya", name: "Mango (Avakaya)", prices: { "250": 275, "500": 480, "1000": 900 } },
+  { id: "pandu mirchi (gongura)", name: "Pandu mirchi (Gongura)", prices: { "250": 275, "500": 480, "1000": 900 } },
+  { id: "gongura", name: "Gongura", prices: { "250": 275, "500": 480, "1000": 900 } },
+  { id: "lemon", name: "Lemon", prices: { "250": 275, "500": 480, "1000": 900 } },
+  { id: "ginger", name: "Allam (Ginger)", prices: { "250": 275, "500": 480, "1000": 900 } },
+  { id: "mint", name: "Pudina", prices: { "250": 275, "500": 480, "1000": 900 } },
+  { id: "amla", name: "Usirikaya (Amla)", prices: { "250": 275, "500": 480, "1000": 900 } },
+  { id: "cauliflower", name: "Cauliflower", prices: { "250": 275, "500": 480, "1000": 900 } },
+  { id: "kakarakay", name: "Kakarakaya", prices: { "250": 275, "500": 480, "1000": 900 } },
+  { id: "pandu-mirchi", name: "Pandu Mirchi", prices: { "250": 275, "500": 480, "1000": 900 } },
+  { id: "tomato", name: "Tomato", prices: { "250": 275, "500": 480, "1000": 900 } },
+  { id: "kanda", name: "Kanda", prices: { "250": 275, "500": 480, "1000": 900 } },
+  { id: "munagakay", name: "Munagakaya", prices: { "250": 275, "500": 480, "1000": 900 } },
 ];
 
 export const nonVegPickles: PicklePrice[] = [
