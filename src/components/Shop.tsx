@@ -20,100 +20,102 @@ const FILTERS: { id: Filter; label: string }[] = [
   { id: "all", label: "All" },
   { id: "veg", label: "Veg Pickles" },
   { id: "nonveg", label: "Non-Veg Pickles" },
-  { id: "powder", label: "Karam Podis" },
+  { id: "powder", label: "Karam Powders" },
 ];
 
-const CATEGORY_LABELS: Record<ShopCategory, string> = {
-  veg: "Veg Pickles",
-  nonveg: "Non-Veg Pickles",
-  powder: "Karam Podis",
-};
+const SORTS: { id: Sort; label: string }[] = [
+  { id: "featured", label: "Featured" },
+  { id: "price-asc", label: "Price: Low to High" },
+  { id: "price-desc", label: "Price: High to Low" },
+  { id: "name", label: "Name: A to Z" },
+];
 
-interface ShopProps {
-  products: ShopProduct[];
-}
+export const SHOP_FILTER_EVENT = "palle:set-shop-filter";
 
-const Shop = ({ products }: ShopProps) => {
+const priceOf = (p: ShopProduct) => p.prices?.["250"] ?? Number.POSITIVE_INFINITY;
+
+const Shop = ({ products }: { products: ShopProduct[] }) => {
   const [filter, setFilter] = useState<Filter>("all");
   const [sort, setSort] = useState<Sort>("featured");
 
-  // Allow links from the category tiles / footer to pre-select a filter.
   useEffect(() => {
-    const applyHashFilter = () => {
-      const match = window.location.hash.match(/^#shop-(veg|nonveg|powder)$/);
-      if (match) setFilter(match[1] as ShopCategory);
+    const onFilter = (e: Event) => {
+      const detail = (e as CustomEvent<Filter>).detail;
+      if (detail) setFilter(detail);
     };
-    applyHashFilter();
-    window.addEventListener("hashchange", applyHashFilter);
-    return () => window.removeEventListener("hashchange", applyHashFilter);
+    window.addEventListener(SHOP_FILTER_EVENT, onFilter);
+    return () => window.removeEventListener(SHOP_FILTER_EVENT, onFilter);
   }, []);
 
   const visible = useMemo(() => {
-    const filtered = filter === "all" ? [...products] : products.filter((p) => p.category === filter);
-    switch (sort) {
-      case "price-asc":
-        return filtered.sort((a, b) => (a.prices?.["250"] ?? Infinity) - (b.prices?.["250"] ?? Infinity));
-      case "price-desc":
-        return filtered.sort((a, b) => (b.prices?.["250"] ?? -Infinity) - (a.prices?.["250"] ?? -Infinity));
-      case "name":
-        return filtered.sort((a, b) => a.name.localeCompare(b.name));
-      default:
-        return filtered;
-    }
+    const filtered =
+      filter === "all"
+        ? products
+        : products.filter((p) => p.category === filter);
+    const sorted = [...filtered];
+    if (sort === "price-asc") sorted.sort((a, b) => priceOf(a) - priceOf(b));
+    else if (sort === "price-desc") sorted.sort((a, b) => priceOf(b) - priceOf(a));
+    else if (sort === "name") sorted.sort((a, b) => a.name.localeCompare(b.name));
+    return sorted;
   }, [products, filter, sort]);
 
   return (
-    <section id="shop" className="py-16 sm:py-20 bg-secondary/30">
+    <section id="shop" className="scroll-mt-28 py-16 sm:py-20 bg-background">
       <div className="container mx-auto px-4">
-        <div className="text-center max-w-2xl mx-auto mb-10">
-          <p className="text-primary font-semibold text-sm uppercase tracking-widest mb-3">Our Menu</p>
-          <h2 className="font-serif text-3xl sm:text-4xl font-bold text-foreground mb-4">
-            Pickles &amp; Karam Podis
+        <div className="text-center mb-6">
+          <p className="text-xs font-bold tracking-[0.25em] uppercase text-primary">
+            The collection
+          </p>
+          <h2 className="font-display text-3xl sm:text-4xl font-bold text-foreground mt-2">
+            Shop all pickles &amp; podis
           </h2>
-          <p className="text-muted-foreground">
-            Every pickle is made fresh to order in small batches — no preservatives, no compromise.
+          <p className="text-muted-foreground mt-2">
+            {products.length} homemade products · Made fresh in small batches
           </p>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-8">
-          <div className="flex flex-wrap justify-center gap-2" role="tablist" aria-label="Filter products">
+        <div className="flex flex-col md:flex-row md:items-center gap-4 mb-3 sticky top-[68px] z-20 bg-background/95 backdrop-blur-sm py-3 -mx-4 px-4 border-y border-border/60">
+          <div className="flex flex-wrap gap-2">
             {FILTERS.map((f) => (
               <button
                 key={f.id}
-                type="button"
-                role="tab"
-                aria-selected={filter === f.id}
                 onClick={() => setFilter(f.id)}
-                className={`px-4 py-2 rounded-full text-sm font-semibold border transition-colors ${
+                className={`rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${
                   filter === f.id
-                    ? "bg-primary text-primary-foreground border-primary"
-                    : "bg-background text-muted-foreground border-border hover:border-primary/60 hover:text-foreground"
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border bg-card text-foreground/70 hover:border-primary/60"
                 }`}
               >
                 {f.label}
+                <span className="ml-1 text-xs opacity-80">
+                  (
+                  {f.id === "all"
+                    ? products.length
+                    : products.filter((p) => p.category === f.id).length}
+                  )
+                </span>
               </button>
             ))}
           </div>
 
-          <label className="flex items-center gap-2 text-sm text-muted-foreground">
-            <ArrowUpDown className="h-4 w-4" />
-            <span className="sr-only">Sort products</span>
+          <div className="flex items-center gap-2 md:ml-auto">
+            <ArrowUpDown className="h-4 w-4 text-muted-foreground" />
             <select
               value={sort}
               onChange={(e) => setSort(e.target.value as Sort)}
-              className="bg-background border border-border rounded-lg px-3 py-2 text-sm font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
+              className="rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground/85 focus:outline-none focus:border-primary cursor-pointer"
             >
-              <option value="featured">Featured</option>
-              <option value="price-asc">Price: Low to High</option>
-              <option value="price-desc">Price: High to Low</option>
-              <option value="name">Name A–Z</option>
+              {SORTS.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.label}
+                </option>
+              ))}
             </select>
-          </label>
+          </div>
         </div>
 
-        <p className="text-sm text-muted-foreground mb-6" aria-live="polite">
-          Showing {visible.length} {visible.length === 1 ? "item" : "items"}
-          {filter !== "all" && <> in {CATEGORY_LABELS[filter]}</>}
+        <p className="text-sm text-muted-foreground mb-6">
+          Showing {visible.length} of {products.length} products
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
@@ -130,6 +132,12 @@ const Shop = ({ products }: ShopProps) => {
             />
           ))}
         </div>
+
+        {visible.length === 0 && (
+          <p className="text-center text-muted-foreground py-10">
+            No products in this category yet — check back soon.
+          </p>
+        )}
       </div>
     </section>
   );
