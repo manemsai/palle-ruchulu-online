@@ -1,4 +1,4 @@
-// December Flash Sale (ends Dec 31).
+// Delivered pricing (owner-approved relaunch).
 // Sale pricing is computed from the base prices in picklePrices.ts.
 // The base price data is never rewritten, so the sale can be reverted
 // by removing the sale usage in the components.
@@ -26,7 +26,7 @@ export const DEFAULT_SALE_DISCOUNT_RUPEES = 100;
 
 /** Discount shown for one unit, based on its category and size. */
 export function saleDiscount(category?: string, size?: string): number {
-  if (category === "veg" && size) {
+  if (category === "powder") { return 50; } if (category === "veg" && size) {
     return VEG_SALE_DISCOUNTS[size] ?? DEFAULT_SALE_DISCOUNT_RUPEES;
   }
   return DEFAULT_SALE_DISCOUNT_RUPEES;
@@ -60,5 +60,5 @@ export function struckPrice(
 
 /** True when the cart earns the one free podi (any 500g pickle). */
 export function cartEarnsFreePodi(items: { size: string }[]): boolean {
-  return items.some((item) => item.size === FREE_PODI_SIZE);
+  return items.some((item) => (item.size === FREE_PODI_SIZE || item.size === "1000"));
 }

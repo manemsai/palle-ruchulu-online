@@ -33,10 +33,10 @@ const Hero = () => {
             Homemade in India · Small batches
           </p>
           <h1 className="font-display text-5xl sm:text-6xl lg:text-7xl font-semibold leading-[1.05] mb-6 drop-shadow-xl">
-            The taste of home,
-            <span className="italic text-amber-300"> jarred.</span>
+            Rs 225 means Rs 225.
+            <span className="italic text-amber-300"> Delivered to your home.</span>
           </h1>
-          <p className="text-lg sm:text-xl text-white/90 mb-4 max-w-xl leading-relaxed">
+          <p className="text-xl sm:text-2xl font-bold text-emerald-300 mb-4">No delivery and packing charges</p><p className="text-lg sm:text-xl text-white/90 mb-4 max-w-xl leading-relaxed">
             Authentic Andhra pickles and karam podis — sun-matured, hand-pounded,
             and packed fresh for your family. No preservatives, no shortcuts.
           </p>

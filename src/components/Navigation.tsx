@@ -36,15 +36,15 @@ const Navigation = () => {
 
   return (
     <>
-      {/* December Flash Sale strips */}
+      {/* Delivered pricing strips */}
       <div className="sale-strip sale-strip-gold px-4 py-3 text-center">
         <p className="sale-strip-text font-bold">
-          DECEMBER FLASH SALE - FREE DELIVERY - UP TO Rs 100 OFF - Ends Dec 31
+          Rs 225 means Rs 225. Delivered to your home.
         </p>
       </div>
       <div className="sale-strip sale-strip-mint px-4 py-3 text-center">
         <p className="sale-strip-text font-bold">
-          BUY ANY 500g PICKLE - GET 1 PODI (100g) FREE
+          No delivery and packing charges
         </p>
       </div>
 

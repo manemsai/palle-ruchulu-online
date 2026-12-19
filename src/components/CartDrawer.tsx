@@ -111,7 +111,7 @@ const CartDrawer = ({ open, onClose }: CartDrawerProps) => {
               </div>
             )}
             <p className="mb-3 text-xs font-bold uppercase tracking-wide text-emerald-700">
-              FREE DELIVERY — December Flash Sale
+              No delivery and packing charges
             </p>
             <div className="flex justify-between font-semibold mb-3">
               <span>Total</span>

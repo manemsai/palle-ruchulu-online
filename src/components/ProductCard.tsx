@@ -16,7 +16,7 @@ interface ProductCardProps {
   image: string;
   badge?: string;
   prices?: PriceTiers;
-  /** True for pickles (veg + non-veg) during the December Flash Sale. Karam podis pass false. */
+  /** True for all products with delivered pricing. */
   sale?: boolean;
   /** Product category ("veg" | "nonveg" | "powder") — veg discounts are tiered by size. */
   category?: string;
@@ -125,10 +125,10 @@ const ProductCard = ({ name, description, image, badge, prices, sale, category }
                     <p className="text-[11px] text-muted-foreground">
                       {sizeLabels[size]} pack
                     </p>
-                    <p className="mt-0.5 text-[11px] font-bold uppercase tracking-wide text-emerald-700">
-                      FREE DELIVERY
+                    <p className="mt-0.5 text-sm font-bold text-emerald-700">
+                      Total at your door: Rs {saleUnitPrice(basePrice, true)}
                     </p>
-                    {size === FREE_PODI_SIZE && (
+                    {(size === FREE_PODI_SIZE || size === "1000") && category !== "powder" && (
                       <p className="mt-0.5 text-[11px] font-bold text-primary">
                         + FREE 100g PODI
                       </p>

@@ -127,7 +127,7 @@ const Shop = ({ products }: { products: ShopProduct[] }) => {
               image={product.image}
               badge={product.badge}
               prices={product.prices}
-              sale={product.category !== "powder"}
+              sale
               category={product.category}
             />
           ))}

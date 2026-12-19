@@ -44,7 +44,7 @@ import munagakuKaramImg from "@/assets/karam-munagaku.jpg";
 import kandhiKaramImg from "@/assets/karam-kandhi.jpg";
 import kakarakayaKaramImg from "@/assets/karam-kakarakaya.jpg";
 
-const Index = () => {
+const comboPacks = [{ title: "Veg Family Pack — Any 4 × 250g", price: "Rs 669", mrp: "Rs 900", detail: "Mix any 4 veg pickles + free 100g podi", message: "Hi Palle Ruchulu! I want to order the Veg Family Pack (any 4 veg pickles 250g) for Rs 669 delivered, with free 100g podi. My choices: " }, { title: "Non-Veg Trio — Chicken + Mutton + Prawns", price: "Rs 1,049", mrp: "Rs 1,348", detail: "250g each + free 100g podi", message: "Hi Palle Ruchulu! I want to order the Non-Veg Trio (Chicken + Mutton + Prawns, 250g each) for Rs 1,049 delivered, with free 100g podi." }, { title: "Taste of Andhra", price: "Rs 999", mrp: "Rs 1,160", detail: "2 veg × 500g + chicken bone 250g + free podi", message: "Hi Palle Ruchulu! I want to order the Taste of Andhra pack (2 veg pickles 500g + chicken bone 250g) for Rs 999 delivered, with free 100g podi. My 2 veg choices: " }]; const ComboPacks = () => (<section className="py-12 px-4 bg-amber-50"><div className="max-w-6xl mx-auto"><h2 className="text-3xl sm:text-4xl font-bold text-center mb-2">Combo Packs</h2><p className="text-center text-emerald-700 font-bold mb-8">No delivery and packing charges</p><div className="grid gap-6 md:grid-cols-3">{comboPacks.map((combo) => (<div key={combo.title} className="bg-white rounded-2xl shadow-md border border-amber-100 p-6 flex flex-col"><h3 className="text-xl font-bold mb-3">{combo.title}</h3><p className="mb-2"><span className="text-3xl font-extrabold">{combo.price}</span> <span className="line-through text-muted-foreground ml-2">{combo.mrp}</span></p><p className="text-muted-foreground mb-3">{combo.detail}</p><p className="text-emerald-700 font-bold mb-6">Total at your door: {combo.price}</p><a href={"https://wa.me/919848803193?text=" + encodeURIComponent(combo.message)} target="_blank" rel="noopener noreferrer" className="mt-auto inline-block text-center bg-[#25D366] text-white font-bold rounded-full px-5 py-3">Order on WhatsApp</a></div>))}</div></div></section>); const FinalPrice = () => (<section className="py-12 px-4 bg-emerald-50"><div className="max-w-3xl mx-auto text-center"><h2 className="text-3xl sm:text-4xl font-bold mb-4">Check the final price, not the sticker price</h2><p className="text-lg leading-relaxed">Some websites show Rs 150 and add Rs 80 delivery when you check out. You pay Rs 230. With us, the price on the pack is the price at your door — Hyderabad, Bangalore, anywhere in India. Order on WhatsApp 98488 03193.</p></div></section>); const Index = () => {
   const veg: ShopProduct[] = [
     { name: "Mango (Avakaya)", description: "The legendary Andhra mango pickle — sun-matured raw mango in fiery mustard-spiced oil.", image: mangoImg, badge: "Bestseller", category: "veg" },
     { name: "Pandu Mirchi", description: "Plump raw chilies pickled whole with authentic roasted spices.", image: panduMirchiImg, category: "veg" },
@@ -96,14 +96,14 @@ const Index = () => {
     <div className="min-h-screen">
       <Navigation />
       <FlashSaleBanner />
-      <Hero />
+      <Hero /><ComboPacks />
       <CategoryTiles />
       <Shop products={allProducts} />
       <Craft />
       <WhyUs />
       <HowItWorks />
       <About />
-      <Faq />
+      <FinalPrice /><Faq />
       <ReturnPolicy />
       <Reviews />
       <WhatsappPromo />

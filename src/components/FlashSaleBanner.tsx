@@ -4,10 +4,10 @@ const FlashSaleBanner = () => {
   return (
     <section className="bg-[#FFF6E5] py-6 sm:py-8">
       <div className="container mx-auto px-4">
-        <a href="#shop" aria-label="Shop the December Flash Sale" className="block">
+        <a href="#shop" aria-label="Shop delivered prices. No delivery and packing charges" className="block">
           <img
             src={flashSaleGif}
-            alt="December Flash Sale — up to Rs 100 off, free delivery, and a free 100g podi with any 500g pickle."
+            alt="Rs 225 means Rs 225. Delivered to your home. No delivery and packing charges"
             className="mx-auto w-full max-w-5xl rounded-2xl shadow-warm"
             loading="eager"
           />
