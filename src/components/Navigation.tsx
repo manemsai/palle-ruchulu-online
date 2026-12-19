@@ -39,7 +39,7 @@ const Navigation = () => {
       {/* December Flash Sale strips */}
       <div className="sale-strip sale-strip-gold px-4 py-3 text-center">
         <p className="sale-strip-text font-bold">
-          DECEMBER FLASH SALE - FREE DELIVERY - Rs 100 OFF EVERY PICKLE - Ends Dec 31
+          DECEMBER FLASH SALE - FREE DELIVERY - UP TO Rs 100 OFF - Ends Dec 31
         </p>
       </div>
       <div className="sale-strip sale-strip-mint px-4 py-3 text-center">
