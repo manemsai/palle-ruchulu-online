@@ -115,7 +115,7 @@ const Footer = () => {
               <p className="text-[#F5E9D6]/60 text-xs leading-relaxed">
                 Delivery across India in 7–10 days.
                 <br />
-                No delivery and packing charges.
+                Delivery FREE: 250g Rs 75 · 500g Rs 150 · 1kg Rs 250 · No packing charges.
               </p>
             </div>
           </div>

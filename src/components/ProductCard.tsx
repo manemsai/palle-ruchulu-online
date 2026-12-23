@@ -41,7 +41,7 @@ const ProductCard = ({ name, description, image, badge, prices, sale, category }
   const { cart, addToCart, updateQuantity } = useCart();
 
   const basePrice = prices?.[size];
-  const discount = saleDiscount(category, size);
+  const deliveryValue = saleDiscount(category, size);
 
   const handleAdd = () => {
     if (basePrice === undefined) return;
@@ -113,20 +113,16 @@ const ProductCard = ({ name, description, image, badge, prices, sale, category }
               <div>
                 {sale && basePrice !== undefined ? (
                   <>
-                    <p className="text-sm font-semibold text-muted-foreground line-through">
-                      ₹{struckPrice(basePrice, true, category, size)}
-                    </p>
+                    <p className="text-sm text-muted-foreground">Delivery <span className="line-through">Rs {deliveryValue}</span> <span className="font-bold text-green-700">FREE</span> · Packing <span className="font-bold text-green-700">FREE</span></p>
                     <p className="text-2xl font-bold text-primary">
                       ₹{saleUnitPrice(basePrice, true)}
-                      <span className="ml-2 rounded-full bg-red-600 px-2 py-0.5 align-middle text-[11px] font-bold uppercase tracking-wide text-white">
-                        Rs {discount} OFF
-                      </span>
+                      
                     </p>
                     <p className="text-[11px] text-muted-foreground">
                       {sizeLabels[size]} pack
                     </p>
                     <p className="mt-0.5 text-sm font-bold text-emerald-700">
-                      Total at your door: Rs {saleUnitPrice(basePrice, true)}
+                      Total at your door: Rs {saleUnitPrice(basePrice, true)} · You save Rs {deliveryValue}
                     </p>
                     {(size === FREE_PODI_SIZE || size === "1000") && category !== "powder" && (
                       <p className="mt-0.5 text-[11px] font-bold text-primary">

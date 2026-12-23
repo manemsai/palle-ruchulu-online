@@ -39,12 +39,12 @@ const Navigation = () => {
       {/* Delivered pricing strips */}
       <div className="sale-strip sale-strip-gold px-4 py-3 text-center">
         <p className="sale-strip-text font-bold">
-          Rs 225 means Rs 225. Delivered to your home.
+          Rs 275 means Rs 275. Delivered to your home.
         </p>
       </div>
       <div className="sale-strip sale-strip-mint px-4 py-3 text-center">
         <p className="sale-strip-text font-bold">
-          No delivery and packing charges
+          Delivery FREE: 250g Rs 75 · 500g Rs 150 · 1kg Rs 250 · No packing charges
         </p>
       </div>
 

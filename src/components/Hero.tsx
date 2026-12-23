@@ -33,10 +33,10 @@ const Hero = () => {
             Homemade in India · Small batches
           </p>
           <h1 className="font-display text-5xl sm:text-6xl lg:text-7xl font-semibold leading-[1.05] mb-6 drop-shadow-xl">
-            Rs 225 means Rs 225.
+            Rs 275 means Rs 275.
             <span className="italic text-amber-300"> Delivered to your home.</span>
           </h1>
-          <p className="text-xl sm:text-2xl font-bold text-emerald-300 mb-4">No delivery and packing charges</p><p className="text-lg sm:text-xl text-white/90 mb-4 max-w-xl leading-relaxed">
+          <p className="text-xl sm:text-2xl font-bold text-emerald-300 mb-4">Delivery FREE: 250g Rs 75 · 500g Rs 150 · 1kg Rs 250 · No packing charges</p><p className="text-lg sm:text-xl text-white/90 mb-4 max-w-xl leading-relaxed">
             Authentic Andhra pickles and karam podis — sun-matured, hand-pounded,
             and packed fresh for your family. No preservatives, no shortcuts.
           </p>

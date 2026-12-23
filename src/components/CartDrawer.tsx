@@ -1,7 +1,7 @@
 import { X, Plus, Minus, Trash2 } from "lucide-react";
 import { useCart } from "@/components/CartContext";
 import { useNavigate } from "react-router-dom";
-import { cartEarnsFreePodi, FREE_PODI_LABEL } from "@/lib/sale";
+import { cartEarnsFreePodi, cartDeliveryValue, FREE_PODI_LABEL } from "@/lib/sale";
 
 interface CartDrawerProps {
   open: boolean;
@@ -111,11 +111,11 @@ const CartDrawer = ({ open, onClose }: CartDrawerProps) => {
               </div>
             )}
             <p className="mb-3 text-xs font-bold uppercase tracking-wide text-emerald-700">
-              No delivery and packing charges
+              Delivery FREE: 250g Rs 75 · 500g Rs 150 · 1kg Rs 250 · No packing charges
             </p>
             <div className="flex justify-between font-semibold mb-3">
               <span>Total</span>
-              <span>₹{total}</span>
+              <span>Rs {total}</span>
             </div>
             <button
               className="w-full bg-primary text-white py-2 rounded-md"

@@ -2,7 +2,7 @@ import { useCart } from "@/components/CartContext";
 import { useState } from "react";
 import { Lock } from "lucide-react";
 import { waLink } from "@/lib/site";
-import { cartEarnsFreePodi, FREE_PODI_LABEL } from "@/lib/sale";
+import { cartEarnsFreePodi, cartDeliveryValue, FREE_PODI_LABEL } from "@/lib/sale";
 
 const inputCls =
   "w-full bg-white border border-[#d2d5d9] rounded-lg px-3.5 py-3 text-sm placeholder:text-[#737373] focus:outline-none focus:border-black focus:ring-2 focus:ring-black/10";
@@ -31,7 +31,7 @@ const Checkout = () => {
         (i) => `- ${i.name} (${sizeLabel(i.size)}) x ${i.quantity} - Rs ${i.price * i.quantity}`
       ),
       ...(cartEarnsFreePodi(cart) ? [`${FREE_PODI_LABEL} - Rs 0`] : []),
-      `Total: Rs ${subtotal} (No delivery and packing charges)`,
+      `Total: Rs ${subtotal} (Delivery Rs {cartDeliveryValue(cart)} FREE · No packing charges)`,
       `Name: ${name.trim()}`,
       address.trim()
         ? `Address: ${address.trim()}, ${city.trim()} ${pin.trim()}, ${state.trim()}`
@@ -83,7 +83,7 @@ const Checkout = () => {
             </section>
             <section className="mb-8">
               <SectionTitle>Shipping</SectionTitle>
-              <div className="border border-[#d2d5d9] rounded-lg px-4 py-4 text-sm bg-[#fafafa]">No delivery and packing charges</div>
+              <div className="border border-[#d2d5d9] rounded-lg px-4 py-4 text-sm bg-[#fafafa]">Delivery Rs {cartDeliveryValue(cart)} FREE · No packing charges</div>
             </section>
             <section>
               <SectionTitle>Payment</SectionTitle>
@@ -127,9 +127,9 @@ const Checkout = () => {
                 </ul>
               )}
               <div className="border-t border-[#e5e5e5] mt-5 pt-4 space-y-2 text-sm">
-                <div className="flex justify-between"><span className="text-[#737373]">Subtotal</span><span className="font-medium">₹{subtotal}</span></div>
-                <div className="flex justify-between"><span className="text-[#737373]">Shipping</span><span className="font-semibold text-emerald-700">No delivery and packing charges</span></div>
-                <div className="flex justify-between pt-2"><span className="text-base font-semibold">Total</span><span className="text-xl font-bold text-black">₹{subtotal}</span></div>
+                <div className="flex justify-between"><span className="text-[#737373]">Subtotal</span><span className="font-medium">Rs {subtotal}</span></div>
+                <div className="flex justify-between"><span className="text-[#737373]">Shipping</span><span className="font-semibold text-emerald-700">Delivery Rs {cartDeliveryValue(cart)} FREE · No packing charges</span></div>
+                <div className="flex justify-between pt-2"><span className="text-base font-semibold">Total</span><span className="text-xl font-bold text-black">Rs {subtotal}</span></div>
               </div>
             </div>
             <p className="mt-4 text-xs text-[#737373] flex items-center gap-1.5"><Lock className="h-3.5 w-3.5" />Secure checkout · Your order is confirmed on WhatsApp</p>

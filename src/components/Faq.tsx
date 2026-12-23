@@ -12,7 +12,7 @@ const faqs = [
   },
   {
     q: "How long does delivery take?",
-    a: "Orders are prepared fresh in small batches and delivered across India in 7–10 days. Each jar is sealed and cushioned for safe travel.",
+    a: "Orders are prepared fresh in small batches and delivered across India in 7–10 days. Delivery FREE: 250g Rs 75 · 500g Rs 150 · 1kg Rs 250 · No packing charges. Rs 275 means Rs 275. Delivered to your home. Each jar is sealed and cushioned for safe travel.",
   },
   {
     q: "What if my order arrives damaged or I get the wrong item?",

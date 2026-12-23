@@ -16,20 +16,13 @@ export const SALE_STRUCK_MARKUP_RUPEES = 50;
  * Veg pickles are tiered by size; everything else is Rs 100 OFF.
  * Pay prices are unchanged — only the struck MRP and badge vary.
  */
-export const VEG_SALE_DISCOUNTS: Record<string, number> = {
-  "250": 50,
-  "500": 75,
-  "1000": 100,
-};
+export const DELIVERY_VALUES: Record<string, number> = { "250": 75, "500": 150, "1000": 250 };
 
-export const DEFAULT_SALE_DISCOUNT_RUPEES = 100;
+export const DEFAULT_SALE_DISCOUNT_RUPEES = 75;
 
-/** Discount shown for one unit, based on its category and size. */
+/** Free-delivery value for one unit, based on its size. */
 export function saleDiscount(category?: string, size?: string): number {
-  if (category === "powder") { return 50; } if (category === "veg" && size) {
-    return VEG_SALE_DISCOUNTS[size] ?? DEFAULT_SALE_DISCOUNT_RUPEES;
-  }
-  return DEFAULT_SALE_DISCOUNT_RUPEES;
+  return DELIVERY_VALUES[size ?? "250"] ?? 75;
 }
 
 /** Pickle size that earns the free podi. */
@@ -61,4 +54,12 @@ export function struckPrice(
 /** True when the cart earns the one free podi (any 500g pickle). */
 export function cartEarnsFreePodi(items: { size: string }[]): boolean {
   return items.some((item) => (item.size === FREE_PODI_SIZE || item.size === "1000"));
+}
+
+/** Free-delivery value for a cart, based on total weight. */
+export function cartDeliveryValue(items: { size: string; quantity: number }[]): number {
+  const grams = items.reduce((sum, i) => sum + (parseInt(i.size) || 250) * i.quantity, 0);
+  if (grams <= 250) return 75;
+  if (grams <= 500) return 150;
+  return 250 * Math.ceil(grams / 1000);
 }
