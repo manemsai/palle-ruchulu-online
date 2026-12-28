@@ -36,7 +36,7 @@ const Hero = () => {
             Rs 275 means Rs 275.
             <span className="italic text-amber-300"> Delivered to your home.</span>
           </h1>
-          <p className="text-xl sm:text-2xl font-bold text-emerald-300 mb-4">Delivery FREE: 250g Rs 75 · 500g Rs 150 · 1kg Rs 250 · No packing charges</p><p className="text-lg sm:text-xl text-white/90 mb-4 max-w-xl leading-relaxed">
+          <p className="text-xl sm:text-2xl font-bold text-emerald-300 mb-4">FREE delivery on every order<br />You save Rs 75 on 250g · Rs 150 on 500g · Rs 250 on 1kg<br />No packing charges. Price you see is price you pay.</p><p className="text-lg sm:text-xl text-white/90 mb-4 max-w-xl leading-relaxed">
             Authentic Andhra pickles and karam podis — sun-matured, hand-pounded,
             and packed fresh for your family. No preservatives, no shortcuts.
           </p>
