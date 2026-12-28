@@ -31,7 +31,7 @@ const Checkout = () => {
         (i) => `- ${i.name} (${sizeLabel(i.size)}) x ${i.quantity} - Rs ${i.price * i.quantity}`
       ),
       ...(cartEarnsFreePodi(cart) ? [`${FREE_PODI_LABEL} - Rs 0`] : []),
-      `Total: Rs ${subtotal} (Delivery Rs {cartDeliveryValue(cart)} FREE · No packing charges)`,
+      `Total: Rs ${subtotal} (FREE delivery — you save Rs ${cartDeliveryValue(cart)} · No packing charges)`,
       `Name: ${name.trim()}`,
       address.trim()
         ? `Address: ${address.trim()}, ${city.trim()} ${pin.trim()}, ${state.trim()}`
