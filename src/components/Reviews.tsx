@@ -125,12 +125,7 @@ const Reviews = () => {
                   <p className="mt-3 text-sm leading-relaxed text-foreground">{item.review}</p>
                   <p className="mt-4 text-sm font-bold text-foreground">{item.name}</p>
                   <p className="text-xs text-muted-foreground">{new Date(item.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</p>
-                </article>
-              ))}
-            </div>
-          )}
-        </div>
-        </div></div><form onSubmit={handleSubmit} className="mx-auto mt-10 max-w-2xl rounded-2xl border border-border bg-card p-6 text-left shadow-sm sm:p-8">
+                </article>))}</div>)}</div><form onSubmit={handleSubmit} className="mx-auto mt-10 max-w-2xl rounded-2xl border border-border bg-card p-6 text-left shadow-sm sm:p-8">
           <h3 className="font-display text-xl font-bold text-foreground">Write a review</h3>
           <p className="mt-1 text-sm text-muted-foreground">Your review will appear on this page right away.</p>
           <label className="mt-6 block text-sm font-medium text-foreground">
