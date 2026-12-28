@@ -96,16 +96,16 @@ const comboPacks = [{ title: "Veg Family Pack — Any 4 × 250g", price: "Rs 999
     <div className="min-h-screen">
       <Navigation />
       <FlashSaleBanner />
-      <Hero /><ComboPacks />
+      <Hero /><ComboPacks /><section className="bg-primary/10 py-8"><div className="container flex flex-col items-center gap-3 text-center"><p className="text-lg tracking-widest text-primary" aria-hidden="true">★★★★★</p><h2 className="font-display text-2xl font-bold text-foreground">Tasted our pickles?</h2><p className="max-w-xl text-sm text-muted-foreground">Tell us how it was. Your review helps the next family choose.</p><a href="#reviews" className="inline-flex h-11 items-center justify-center rounded-md bg-primary px-6 text-sm font-medium text-primary-foreground shadow hover:bg-primary/90">Write a review</a></div></section>
       <CategoryTiles />
       <Shop products={allProducts} />
       <Craft />
       <WhyUs />
       <HowItWorks />
       <About />
-      <FinalPrice /><Faq />
+      <Reviews /><FinalPrice /><Faq />
       <ReturnPolicy />
-      <Reviews />
+      
       <WhatsappPromo />
       <Footer />
       <WhatsAppFloat />
