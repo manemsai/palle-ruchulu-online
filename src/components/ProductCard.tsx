@@ -72,7 +72,7 @@ const ProductCard = ({ name, description, image, badge, prices, sale, category }
       <div className="relative aspect-[4/3] overflow-hidden bg-secondary/40">
         <img
           src={image}
-          alt={name}
+          alt={`${name} ${category === "powder" ? "karam podi" : "pickle"} – Palle Ruchulu`}
           loading="lazy"
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
