@@ -23,12 +23,12 @@ async function query(sql, params = []) {
   return data.rows;
 }
 
-async function ensureTable() {
+async function ensureTable() { await query('ALTER TABLE reviews ALTER COLUMN product DROP NOT NULL').catch(() => {});
   await query(
     'CREATE TABLE IF NOT EXISTS reviews (' +
       'id BIGSERIAL PRIMARY KEY, ' +
       'name TEXT NOT NULL, ' +
-      'product TEXT NOT NULL, ' +
+      'product TEXT, ' +
       'rating INT NOT NULL CHECK (rating BETWEEN 1 AND 5), ' +
       'review TEXT NOT NULL, ' +
       'ip_hash TEXT, ' +
@@ -79,8 +79,8 @@ export default async function handler(req, res) {
     if (name.length < 2 || name.length > 60) {
       return send(res, 400, { error: 'Please enter your name (2 to 60 characters).' });
     }
-    if (!product || product.length > 80) {
-      return send(res, 400, { error: 'Please choose a product.' });
+    if (product.length > 80) {
+      return send(res, 400, { error: 'Product name is too long.' });
     }
     if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
       return send(res, 400, { error: 'Please choose a star rating.' });
