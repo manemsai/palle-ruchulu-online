@@ -111,7 +111,7 @@ const CartDrawer = ({ open, onClose }: CartDrawerProps) => {
               </div>
             )}
             <p className="mb-3 text-xs font-bold uppercase tracking-wide text-emerald-700">
-              Delivery FREE: 250g Rs 75 · 500g Rs 150 · 1kg Rs 250 · No packing charges
+              Delivery is FREE — you save Rs 75/150/250 by pack size. No packing charges.
             </p>
             <div className="flex justify-between font-semibold mb-3">
               <span>Total</span>
