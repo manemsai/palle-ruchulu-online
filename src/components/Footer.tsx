@@ -126,7 +126,7 @@ const Footer = () => {
           <p>Made with love, salt & sunshine.</p>
         </div>
       </div>
-    </footer>
+    <nav aria-label="Popular pages" className="relative container mx-auto px-4 pb-6 text-sm flex flex-wrap gap-x-4 gap-y-2"><a href="/andhra-pickles-online">Andhra pickles online</a><a href="/avakaya-pickle">Avakaya pickle</a><a href="/gongura-chicken-pickle">Gongura chicken pickle</a><a href="/prawns-pickle">Prawns pickle</a><a href="/chicken-pickle">Chicken pickle</a><a href="/mutton-pickle">Mutton pickle</a><a href="/karam-podi">Karam podi</a></nav></footer>
   );
 };
 
