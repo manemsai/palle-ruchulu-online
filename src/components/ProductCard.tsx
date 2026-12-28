@@ -122,7 +122,7 @@ const ProductCard = ({ name, description, image, badge, prices, sale, category }
                       {sizeLabels[size]} pack
                     </p>
                     <p className="mt-0.5 text-sm font-bold text-emerald-700">
-                      Total at your door: Rs {saleUnitPrice(basePrice, true)} · You save Rs {deliveryValue}
+                      Total at your door: Rs {saleUnitPrice(basePrice, true)}
                     </p>
                     {(size === FREE_PODI_SIZE || size === "1000") && category !== "powder" && (
                       <p className="mt-0.5 text-[11px] font-bold text-primary">
