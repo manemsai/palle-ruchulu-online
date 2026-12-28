@@ -30,7 +30,7 @@ const Hero = () => {
       <div className="relative z-10 container mx-auto px-4 py-24 sm:py-32 lg:py-40">
         <div className="max-w-2xl text-white">
           <p className="eyebrow !text-amber-300 mb-5">
-            Homemade in India · Small batches
+            Palle Ruchulu Pickles · Homemade in India · Small batches
           </p>
           <h1 className="font-display text-5xl sm:text-6xl lg:text-7xl font-semibold leading-[1.05] mb-6 drop-shadow-xl">
             Rs 275 means Rs 275.
