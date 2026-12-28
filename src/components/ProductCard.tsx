@@ -113,7 +113,7 @@ const ProductCard = ({ name, description, image, badge, prices, sale, category }
               <div>
                 {sale && basePrice !== undefined ? (
                   <>
-                    <p className="text-sm text-muted-foreground">Delivery <span className="line-through">Rs {deliveryValue}</span> <span className="font-bold text-green-700">FREE</span> · Packing <span className="font-bold text-green-700">FREE</span></p>
+                    <p className="text-sm text-muted-foreground">FREE delivery · You save Rs {deliveryValue} <span className="font-bold text-green-700">FREE</span> · Packing <span className="font-bold text-green-700">FREE</span></p>
                     <p className="text-2xl font-bold text-primary">
                       ₹{saleUnitPrice(basePrice, true)}
                       
