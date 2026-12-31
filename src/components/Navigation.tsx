@@ -44,7 +44,7 @@ const Navigation = () => {
       </div>
       <div className="sale-strip sale-strip-mint px-4 py-3 text-center">
         <p className="sale-strip-text font-bold">
-          Delivery is FREE — we pay it, you don't · 250g save Rs 75 · 500g save Rs 150 · 1kg save Rs 250 · No packing charges
+          🎉 Dec 31 New Year Combo Offer — Save up to Rs 176 + FREE 100g podi + FREE delivery · Delivery is FREE — we pay it, you don't · No packing charges
         </p>
       </div>
 
