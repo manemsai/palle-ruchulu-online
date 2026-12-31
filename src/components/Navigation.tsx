@@ -44,7 +44,7 @@ const Navigation = () => {
       </div>
       <div className="sale-strip sale-strip-mint px-4 py-3 text-center">
         <p className="sale-strip-text font-bold">
-          🎉 Dec 31 New Year Combo Offer — Save up to Rs 176 + FREE 100g podi + FREE delivery · Delivery is FREE — we pay it, you don't · No packing charges
+          🌾 January Pongal Offer — Save up to Rs 176 + FREE 100g podi + FREE delivery · Delivery is FREE — we pay it, you don't · No packing charges
         </p>
       </div>
 
