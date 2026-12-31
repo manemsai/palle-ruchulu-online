@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Flame, Leaf, Phone, Truck } from "lucide-react";
 import heroImage from "@/assets/hero-banner.jpg";
 import { waLink } from "@/lib/site";
+import { Link } from "react-router-dom";
 
 const trustItems = [
   { icon: Leaf, label: "No preservatives" },
@@ -10,9 +11,6 @@ const trustItems = [
 ];
 
 const Hero = () => {
-  const scrollToShop = () => {
-    document.getElementById("shop")?.scrollIntoView({ behavior: "smooth" });
-  };
 
   return (
     <section className="relative px-3 sm:px-4 pt-4 sm:pt-6 bg-background">
@@ -51,12 +49,10 @@ const Hero = () => {
             </p>
 
             <div className="flex flex-wrap justify-center sm:justify-start gap-3 mb-9">
-              <Button
-                size="lg"
-                onClick={scrollToShop}
+              <Button asChild size="lg"
                 className="bg-[#c8102e] hover:bg-[#a50d26] text-white text-base font-extrabold px-8 py-6 rounded-full shadow-warm"
               >
-                SHOP PICKLES →
+                <Link to="/veg-pickles">SHOP PICKLES →</Link>
               </Button>
               <Button
                 size="lg"

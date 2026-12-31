@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 
 type CartItem = {
   name: string;
@@ -18,7 +18,8 @@ type CartContextType = {
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export const CartProvider = ({ children }: { children: ReactNode }) => {
-  const [cart, setCart] = useState<CartItem[]>([]);
+  const [cart, setCart] = useState<CartItem[]>(() => { try { return JSON.parse(localStorage.getItem("palle-cart") || "[]"); } catch { return []; } });
+  useEffect(() => { try { localStorage.setItem("palle-cart", JSON.stringify(cart)); } catch {} }, [cart]);
 
   const addToCart = (item: CartItem) => {
     setCart((prev) => {

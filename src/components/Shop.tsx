@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowUpDown, Search } from "lucide-react";
 import ProductCard, { PriceTiers } from "./ProductCard";
+import { Link, useLocation } from "react-router-dom";
 
 export type ShopCategory = "veg" | "nonveg" | "powder";
 
@@ -16,11 +17,11 @@ export interface ShopProduct {
 type Filter = "all" | ShopCategory;
 type Sort = "featured" | "price-asc" | "price-desc" | "name";
 
-const FILTERS: { id: Filter; label: string; active: string }[] = [
-  { id: "all", label: "All", active: "border-[#c8102e] bg-[#c8102e] text-white" },
-  { id: "veg", label: "Veg", active: "border-[#1e7a34] bg-[#1e7a34] text-white" },
-  { id: "nonveg", label: "Non-Veg", active: "border-[#b3542e] bg-[#b3542e] text-white" },
-  { id: "powder", label: "Karam Podi", active: "border-[#f5a800] bg-[#f5a800] text-[#3a2200]" },
+const FILTERS: { id: Filter; label: string; to: string; active: string }[] = [
+  { id: "all", label: "All", to: "/", active: "border-[#c8102e] bg-[#c8102e] text-white" },
+  { id: "veg", label: "Veg", to: "/veg-pickles", active: "border-[#1e7a34] bg-[#1e7a34] text-white" },
+  { id: "nonveg", label: "Non-Veg", to: "/non-veg-pickles", active: "border-[#b3542e] bg-[#b3542e] text-white" },
+  { id: "powder", label: "Karam Podi", to: "/karam-podi", active: "border-[#f5a800] bg-[#f5a800] text-[#3a2200]" },
 ];
 
 const SORTS: { id: Sort; label: string }[] = [
@@ -35,10 +36,12 @@ export const SHOP_SEARCH_EVENT = "palle:set-shop-search";
 
 const priceOf = (p: ShopProduct) => p.prices?.["250"] ?? Number.POSITIVE_INFINITY;
 
-const Shop = ({ products }: { products: ShopProduct[] }) => {
+const Shop = ({ products, title = "Shop all pickles & podis", subtitle, initialQuery = "" }: { products: ShopProduct[]; title?: string; subtitle?: string; initialQuery?: string }) => {
+  const location = useLocation();
   const [filter, setFilter] = useState<Filter>("all");
   const [sort, setSort] = useState<Sort>("featured");
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery);
+  useEffect(() => { setQuery(initialQuery); }, [initialQuery]);
 
   useEffect(() => {
     const onFilter = (e: Event) => {
@@ -78,8 +81,8 @@ const Shop = ({ products }: { products: ShopProduct[] }) => {
         <div className="kolam-border kolam-red mb-6" aria-hidden="true" />
         <div className="text-center mb-6">
           <p className="text-xs font-extrabold tracking-[0.25em] uppercase text-[#c8102e]">★ Bestsellers first · The collection</p>
-          <h2 className="font-display text-3xl sm:text-4xl font-bold text-foreground mt-2">Shop all pickles &amp; podis</h2>
-          <p className="text-muted-foreground mt-2">{products.length} homemade products · Made fresh in small batches</p>
+          <h2 className="font-display text-3xl sm:text-4xl font-bold text-foreground mt-2">{title}</h2>
+          <p className="text-muted-foreground mt-2">{subtitle ?? `${products.length} homemade products · Made fresh in small batches`}</p>
         </div>
 
         <div className="relative max-w-xl mx-auto mb-4">
@@ -96,25 +99,9 @@ const Shop = ({ products }: { products: ShopProduct[] }) => {
         <div className="flex flex-col md:flex-row md:items-center gap-3 mb-3 sticky top-[118px] sm:top-[124px] z-20 bg-background/95 backdrop-blur-sm py-3 -mx-4 px-4 border-y border-[#f5a800]/40">
           <div className="flex flex-wrap gap-2">
             {FILTERS.map((f) => (
-              <button
-                key={f.id}
-                onClick={() => setFilter(f.id)}
-                className={`rounded-full border-2 px-4 py-2 text-sm font-bold transition-colors ${
-                  filter === f.id ? f.active : "border-border bg-white text-foreground/75 hover:border-[#c8102e]/60"
-                }`}
-              >
-                {f.label}
-                <span className="ml-1 text-xs opacity-80">
-                  ({f.id === "all" ? products.length : products.filter((p) => p.category === f.id).length})
-                </span>
-              </button>
+              <Link key={f.id} to={f.to} className={`rounded-full border-2 px-4 py-2 text-sm font-bold transition-colors ${location.pathname === f.to ? f.active : "border-border bg-white text-foreground/75 hover:border-[#c8102e]/60"}`}>{f.label}</Link>
             ))}
-            <button
-              onClick={() => document.getElementById("combos")?.scrollIntoView({ behavior: "smooth" })}
-              className="rounded-full border-2 border-border bg-white px-4 py-2 text-sm font-bold text-foreground/75 hover:border-[#c8102e]/60"
-            >
-              Combos
-            </button>
+            <Link to="/combos" className={`rounded-full border-2 px-4 py-2 text-sm font-bold transition-colors ${location.pathname === "/combos" ? "border-[#c8102e] bg-[#c8102e] text-white" : "border-border bg-white text-foreground/75 hover:border-[#c8102e]/60"}`}>Combos</Link>
           </div>
           <div className="flex items-center gap-2 md:ml-auto">
             <ArrowUpDown className="h-4 w-4 text-muted-foreground" />

@@ -1,31 +1,24 @@
 import { MessageCircle, Phone } from "lucide-react";
 import { WHATSAPP_DISPLAY, waLink } from "@/lib/site";
-import { SHOP_FILTER_EVENT } from "@/components/Shop";
-import type { ShopProduct } from "@/components/Shop";
+import { Link } from "react-router-dom";
 import logo from "@/assets/logo.png";
 
-const shopLinks: { label: string; filter: ShopProduct["category"] }[] = [
-  { label: "Veg Pickles", filter: "veg" },
-  { label: "Non-Veg Pickles", filter: "nonveg" },
-  { label: "Karam Powders", filter: "powder" },
+const shopLinks = [
+  { label: "Veg Pickles", to: "/veg-pickles" },
+  { label: "Non-Veg Pickles", to: "/non-veg-pickles" },
+  { label: "Karam Powders", to: "/karam-podi" },
+  { label: "Combos", to: "/combos" },
 ];
 
 const helpLinks = [
-  { label: "How ordering works", id: "faq" },
-  { label: "Our story", id: "about" },
-  { label: "FAQs", id: "faq" },
-  { label: "Reviews", id: "reviews" },
-  { label: "Returns & refunds", id: "returns" },
+  { label: "How ordering works", to: "/faq" },
+  { label: "Our story", to: "/our-story" },
+  { label: "FAQs", to: "/faq" },
+  { label: "Reviews", to: "/reviews" },
+  { label: "Returns & refunds", to: "/faq" },
 ];
 
 const Footer = () => {
-  const go = (id: string) =>
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-
-  const goShop = (filter: ShopProduct["category"]) => {
-    document.getElementById("shop")?.scrollIntoView({ behavior: "smooth" });
-    window.dispatchEvent(new CustomEvent(SHOP_FILTER_EVENT, { detail: filter }));
-  };
 
   return (
     <footer className="bg-[#2A120C] text-[#F5E9D6] pt-14 pb-8 relative overflow-hidden">
@@ -62,12 +55,7 @@ const Footer = () => {
             <ul className="space-y-2.5 text-sm">
               {shopLinks.map((l) => (
                 <li key={l.label}>
-                  <button
-                    onClick={() => goShop(l.filter)}
-                    className="text-[#F5E9D6]/80 hover:text-amber-300 transition-colors"
-                  >
-                    {l.label}
-                  </button>
+<Link to={l.to} className="text-[#F5E9D6]/80 hover:text-amber-300 transition-colors">{l.label}</Link>
                 </li>
               ))}
             </ul>
@@ -80,12 +68,7 @@ const Footer = () => {
             <ul className="space-y-2.5 text-sm">
               {helpLinks.map((l) => (
                 <li key={l.label}>
-                  <button
-                    onClick={() => go(l.id)}
-                    className="text-[#F5E9D6]/80 hover:text-amber-300 transition-colors"
-                  >
-                    {l.label}
-                  </button>
+<Link to={l.to} className="text-[#F5E9D6]/80 hover:text-amber-300 transition-colors">{l.label}</Link>
                 </li>
               ))}
             </ul>

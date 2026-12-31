@@ -2,46 +2,41 @@ import { ArrowRight } from "lucide-react";
 import vegImg from "@/assets/avakaya.png";
 import nonVegImg from "@/assets/chicken boneless.png";
 import powderImg from "@/assets/karam-nalla.jpg";
-import { SHOP_FILTER_EVENT } from "@/components/Shop";
-import type { ShopProduct } from "@/components/Shop";
+import { Link } from "react-router-dom";
 
-const tiles: { title: string; count: string; blurb: string; image: string; filter: ShopProduct["category"] }[] = [
+const tiles: { title: string; count: string; blurb: string; image: string; to: string }[] = [
   {
     title: "Veg Pickles",
     count: "13 recipes",
     blurb: "Avakaya, gongura, lemon & more",
     image: vegImg,
-    filter: "veg",
+    to: "/veg-pickles",
   },
   {
     title: "Non-Veg Pickles",
     count: "10 recipes",
     blurb: "Chicken, mutton, prawns & fish",
     image: nonVegImg,
-    filter: "nonveg",
+    to: "/non-veg-pickles",
   },
   {
     title: "Karam Powders",
     count: "6 blends",
     blurb: "Stone-ground spice podis",
     image: powderImg,
-    filter: "powder",
+    to: "/karam-podi",
   },
 ];
 
 const CategoryTiles = () => {
-  const go = (filter: ShopProduct["category"]) => {
-    document.getElementById("shop")?.scrollIntoView({ behavior: "smooth" });
-    window.dispatchEvent(new CustomEvent(SHOP_FILTER_EVENT, { detail: filter }));
-  };
 
   return (
     <section className="container mx-auto px-4 -mt-2 py-14">
       <div className="grid sm:grid-cols-3 gap-5">
         {tiles.map((t) => (
-          <button
+          <Link
             key={t.title}
-            onClick={() => go(t.filter)}
+            to={t.to}
             className="group relative overflow-hidden rounded-2xl text-left shadow-card hover:shadow-warm transition-all duration-300 hover:-translate-y-1"
           >
             <div className="aspect-[16/10] overflow-hidden">
@@ -66,7 +61,7 @@ const CategoryTiles = () => {
                 </span>
               </div>
             </div>
-          </button>
+          </Link>
         ))}
       </div>
     </section>
