@@ -34,6 +34,22 @@ async function ensureTable() { await query('ALTER TABLE reviews ALTER COLUMN pro
       'ip_hash TEXT, ' +
       'created_at TIMESTAMPTZ NOT NULL DEFAULT now())'
   );
+  // One-time date correction: these five reviews were received in Nov/Dec 2026
+  // and entered on Jan 1, 2027. Idempotent: matches exact name + review text.
+  const dateFixes = [
+    ['Ravi', 'Prawns pickle quality is excellent%', '2026-11-18 12:00:00+00'],
+    ['Mohan', 'Gongura pickle tastes exactly like home%', '2026-11-27 12:00:00+00'],
+    ['Venkat', 'Chicken pickle is superb%', '2026-12-06 12:00:00+00'],
+    ['Sowmya', 'Kakarakaya pickle is very good%', '2026-12-15 12:00:00+00'],
+    ['Dinah', 'Podulu are excellent quality%', '2026-12-24 12:00:00+00'],
+  ];
+  for (const [name, prefix, when] of dateFixes) {
+    await query(
+      'UPDATE reviews SET created_at = $3::timestamptz WHERE name = $1 AND review LIKE $2 AND created_at <> $3::timestamptz',
+      [name, prefix, when]
+    ).catch(() => {});
+  }
+
 }
 
 function send(res, status, body) {
